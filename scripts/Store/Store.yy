@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"Store",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"Store",
+  "parent":{
+    "name":"Chemistry",
+    "path":"folders/Chemistry.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
