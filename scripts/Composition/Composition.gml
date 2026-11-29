@@ -1,4 +1,4 @@
-#macro BOND_EN_WEIGHT 200
+#macro BOND_EN_WEIGHT 150
 
 
 function element_find(_name, _state) {
@@ -60,6 +60,55 @@ function composition_get_node(_composition, _id) {
 }
 
 
+// Total bond order currently used by a node.
+function composition_node_used(_composition, _id) {
+    var _used = 0;
+
+    for (var i = 0; i < array_length(_composition.bonds); i++) {
+        var _bond = _composition.bonds[i];
+
+        if (_bond.a == _id || _bond.b == _id) {
+            _used += _bond.order;
+        }
+    }
+
+    return _used;
+}
+
+
+// Number of bonds touching a node (how many neighbours it has).
+function composition_degree(_composition, _id) {
+    var _degree = 0;
+
+    for (var i = 0; i < array_length(_composition.bonds); i++) {
+        var _bond = _composition.bonds[i];
+
+        if (_bond.a == _id || _bond.b == _id) {
+            _degree++;
+        }
+    }
+
+    return _degree;
+}
+
+
+// Builds a node struct from an element database entry.
+function composition_make_node(_id, _element, _state) {
+    return {
+        id: _id,
+        symbol: _element[0],
+        name: _element[1],
+        state: _state,
+        valence: _element[2],
+        electronegativity: _element[3],
+        rarity: _element[4],
+        traits: _element[5]
+    };
+}
+
+
+// Used only when the composition has at least one free slot.
+// Picks the free-slot node with the largest deltaEN to the new element.
 function composition_find_attachment(_composition, _new_valence, _new_electronegativity) {
     show_debug_message("[find_attachment] START new_valence=" + string(_new_valence)
         + ", new_EN=" + string(_new_electronegativity)
@@ -76,17 +125,7 @@ function composition_find_attachment(_composition, _new_valence, _new_electroneg
 
     for (var i = 0; i < array_length(_composition.nodes); i++) {
         var _node = _composition.nodes[i];
-        var _used = 0;
-
-        for (var j = 0; j < array_length(_composition.bonds); j++) {
-            var _bond = _composition.bonds[j];
-
-            if (_bond.a == _node.id || _bond.b == _node.id) {
-                _used += _bond.order;
-            }
-        }
-
-        var _free = _node.valence - _used;
+        var _free = _node.valence - composition_node_used(_composition, _node.id);
 
         if (_free < 1) {
             show_debug_message("[find_attachment] skip id=" + string(_node.id)
@@ -111,27 +150,13 @@ function composition_find_attachment(_composition, _new_valence, _new_electroneg
     }
 
     if (is_undefined(_best_id)) {
-        show_debug_message("[find_attachment] FAIL no attachment available");
+        show_debug_message("[find_attachment] FAIL no free slot in composition");
     } else {
         show_debug_message("[find_attachment] SELECTED id=" + string(_best_id)
             + " with score=" + string(_best_score));
     }
 
     return _best_id;
-}
-
-
-function composition_roll_bond(_en_diff) {
-    var _chance = clamp(_en_diff * BOND_EN_WEIGHT, 0, 100);
-    var _roll = random(100);
-    var _success = (_roll < _chance);
-
-    show_debug_message("[bond_roll] deltaEN=" + string(_en_diff)
-        + ", chance=" + string(_chance) + "%"
-        + ", roll=" + string(_roll)
-        + " -> " + (_success ? "SUCCESS" : "FAIL"));
-
-    return _success;
 }
 
 
@@ -169,18 +194,8 @@ function composition_create_bond(_composition, _a, _b, _order) {
         return false;
     }
 
-    var _used_a = 0;
-    var _used_b = 0;
-
-    for (var i = 0; i < array_length(_composition.bonds); i++) {
-        var _bond = _composition.bonds[i];
-
-        if (_bond.a == _a || _bond.b == _a)
-            _used_a += _bond.order;
-
-        if (_bond.a == _b || _bond.b == _b)
-            _used_b += _bond.order;
-    }
+    var _used_a = composition_node_used(_composition, _a);
+    var _used_b = composition_node_used(_composition, _b);
 
     show_debug_message("[create_bond] A " + string(_node_a.symbol) + ": used=" + string(_used_a) + "/" + string(_node_a.valence));
     show_debug_message("[create_bond] B " + string(_node_b.symbol) + ": used=" + string(_used_b) + "/" + string(_node_b.valence));
@@ -211,6 +226,170 @@ function composition_create_bond(_composition, _a, _b, _order) {
         + ", order=" + string(_order)
         + ", EN difference=" + string(_difference)
         + ", total bonds=" + string(array_length(_composition.bonds)));
+
+    return true;
+}
+
+
+// ---------------------------------------------------------------------
+// Hub replacement
+// Used only when no node has a free slot.
+//   1. Hub valence = highest valence among bonded nodes (carbon with 4 in CH4).
+//   2. Candidate bonds = bonds that touch a hub. Pick the lowest deltaEN.
+//   3. Ties: prefer a terminal leaf (no chain beyond it), then random.
+// Returns { bond_index, hub_id, leaf_id, d_bond } or undefined.
+// ---------------------------------------------------------------------
+function composition_find_replacement(_composition) {
+    show_debug_message("[replace] START searching replacement bond");
+
+    var _max_valence = 0;
+
+    for (var i = 0; i < array_length(_composition.nodes); i++) {
+        var _node = _composition.nodes[i];
+
+        if (composition_degree(_composition, _node.id) > 0 && _node.valence > _max_valence) {
+            _max_valence = _node.valence;
+        }
+    }
+
+    if (_max_valence == 0) {
+        show_debug_message("[replace] FAIL no bonded nodes to replace");
+        return undefined;
+    }
+
+    var _options = [];
+    var _min_delta = infinity;
+
+    for (var j = 0; j < array_length(_composition.bonds); j++) {
+        var _bond = _composition.bonds[j];
+        var _na = composition_get_node(_composition, _bond.a);
+        var _nb = composition_get_node(_composition, _bond.b);
+
+        // A bond can be replaced from either side if both ends are max-valence.
+        var _pairs = [];
+
+        if (_na.valence == _max_valence) {
+            array_push(_pairs, { hub: _na, leaf: _nb });
+        }
+
+        if (_nb.valence == _max_valence) {
+            array_push(_pairs, { hub: _nb, leaf: _na });
+        }
+
+        for (var k = 0; k < array_length(_pairs); k++) {
+            var _pair = _pairs[k];
+
+            array_push(_options, {
+                bond_index: j,
+                hub_id: _pair.hub.id,
+                leaf_id: _pair.leaf.id,
+                leaf_terminal: (composition_degree(_composition, _pair.leaf.id) == 1),
+                d_bond: _bond.electronegativity_difference
+            });
+
+            _min_delta = min(_min_delta, _bond.electronegativity_difference);
+        }
+    }
+
+    if (array_length(_options) == 0) {
+        show_debug_message("[replace] FAIL no bond touches a max-valence hub");
+        return undefined;
+    }
+
+    // Keep only the options tied on the lowest deltaEN.
+    var _tied = [];
+
+    for (var m = 0; m < array_length(_options); m++) {
+        if (abs(_options[m].d_bond - _min_delta) < 0.0001) {
+            array_push(_tied, _options[m]);
+        }
+    }
+
+    // Prefer terminal leaves (avoids cutting a chain in the middle).
+    var _terminal = [];
+
+    for (var t = 0; t < array_length(_tied); t++) {
+        if (_tied[t].leaf_terminal) {
+            array_push(_terminal, _tied[t]);
+        }
+    }
+
+    var _pool = (array_length(_terminal) > 0) ? _terminal : _tied;
+    var _pick = _pool[irandom(array_length(_pool) - 1)];
+
+    show_debug_message("[replace] PICKED hub=" + string(_pick.hub_id)
+        + ", leaf=" + string(_pick.leaf_id)
+        + ", d_bond=" + string(_pick.d_bond)
+        + ", candidates=" + string(array_length(_options))
+        + ", tied=" + string(array_length(_tied))
+        + ", terminal=" + string(array_length(_terminal)));
+
+    return _pick;
+}
+
+
+// Returns the leaf plus everything reachable from it without passing the hub.
+// For a terminal leaf this is just the leaf.
+function composition_collect_branch(_composition, _leaf_id, _hub_id) {
+    var _set = [_leaf_id];
+    var _queue = [_leaf_id];
+
+    while (array_length(_queue) > 0) {
+        var _current = array_shift(_queue);
+
+        for (var i = 0; i < array_length(_composition.bonds); i++) {
+            var _bond = _composition.bonds[i];
+            var _other = undefined;
+
+            if (_bond.a == _current) {
+                _other = _bond.b;
+            } else if (_bond.b == _current) {
+                _other = _bond.a;
+            }
+
+            if (is_undefined(_other)) continue;
+            if (_other == _hub_id) continue;
+            if (array_contains(_set, _other)) continue;
+
+            array_push(_set, _other);
+            array_push(_queue, _other);
+        }
+    }
+
+    return _set;
+}
+
+
+// Removes the branch and bonds the new element into the hub's freed slot.
+function composition_apply_replacement(_composition, _replacement, _element, _state) {
+    var _removed = composition_collect_branch(_composition, _replacement.leaf_id, _replacement.hub_id);
+
+    show_debug_message("[replace] removing ids=" + string(_removed)
+        + " (leaf=" + string(_replacement.leaf_id) + ", hub=" + string(_replacement.hub_id) + ")");
+
+    for (var i = array_length(_composition.bonds) - 1; i >= 0; i--) {
+        var _bond = _composition.bonds[i];
+
+        if (array_contains(_removed, _bond.a) || array_contains(_removed, _bond.b)) {
+            array_delete(_composition.bonds, i, 1);
+        }
+    }
+
+    for (var i = array_length(_composition.nodes) - 1; i >= 0; i--) {
+        if (array_contains(_removed, _composition.nodes[i].id)) {
+            array_delete(_composition.nodes, i, 1);
+        }
+    }
+
+    var _node = composition_make_node(_composition.next_id, _element, _state);
+    array_push(_composition.nodes, _node);
+    _composition.next_id++;
+
+    if (!composition_create_bond(_composition, _replacement.hub_id, _node.id, 1)) {
+        // Should not happen: the removed bond freed the hub's slot.
+        show_debug_message("[replace] FAIL could not bond new element to hub");
+        return false;
+    }
 
     return true;
 }
@@ -310,6 +489,14 @@ function composition_evaluate(_composition) {
 }
 
 
+// ---------------------------------------------------------------------
+// Element addition
+// Element fields: [0] symbol, [1] name, [2] valence, [3] EN, [4] rarity, [5] traits
+//
+// Free slot exists  -> bond 100% to the free-slot node with the largest deltaEN.
+// No free slot      -> hub replacement. Chance = |deltaEN_new - deltaEN_bond| * BOND_EN_WEIGHT.
+//                      Success replaces the chosen branch, failure leaves the composition unchanged.
+// ---------------------------------------------------------------------
 function composition_add(_composition, _name, _state) {
     show_debug_message("---------- [add] START name=" + string(_name) + ", state=" + string(_state) + " ----------");
 
@@ -320,72 +507,155 @@ function composition_add(_composition, _name, _state) {
         return false;
     }
 
-    var _attachment = undefined;
-
-    if (array_length(_composition.nodes) > 0) {
-        _attachment = composition_find_attachment(
-            _composition,
-            _element[2],   // valence
-            _element[3]    // electronegativity
-        );
-
-        if (is_undefined(_attachment)) {
-            show_debug_message("[add] FAIL cannot attach '" + string(_name) + "'");
-            return false;
-        }
-
-        // Roll the bond chance using the deltaEN to the chosen attachment node.
-        var _target = composition_get_node(_composition, _attachment);
-        var _en_diff = abs(_target.electronegativity - _element[3]);
-
-        if (!composition_roll_bond(_en_diff)) {
-            show_debug_message("[add] FAIL bond roll failed, '" + string(_name)
-                + "' did not join the composition");
-            return false;
-        }
-    } else {
+    // First element: nothing to bond to.
+    if (array_length(_composition.nodes) == 0) {
         show_debug_message("[add] first node, no attachment or roll needed");
+
+        array_push(_composition.nodes, composition_make_node(_composition.next_id, _element, _state));
+        _composition.next_id++;
+
+        show_debug_message("[add] SUCCESS '" + string(_element[0]) + "' as first node");
+        return true;
     }
 
-    var _id = _composition.next_id;
-
-    var _node = {
-        id: _id,
-        symbol: _element[0],
-        name: _element[1],
-        state: _state,
-        valence: _element[2],
-        electronegativity: _element[3],
-        rarity: _element[4],
-        traits: _element[5]
-    };
-
-    array_push(_composition.nodes, _node);
-    _composition.next_id++;
-
-    show_debug_message("[add] node pushed: id=" + string(_id)
-        + ", symbol=" + string(_node.symbol)
-        + ", valence=" + string(_node.valence)
-        + ", EN=" + string(_node.electronegativity)
-        + ", rarity=" + string(_node.rarity));
+    // Free slot available: guaranteed bond.
+    var _attachment = composition_find_attachment(_composition, _element[2], _element[3]);
 
     if (!is_undefined(_attachment)) {
-        if (!composition_create_bond(
-            _composition,
-            _attachment,
-            _id,
-            1
-        )) {
+        show_debug_message("[add] free slot found, bonding 100% to id=" + string(_attachment));
+
+        var _node = composition_make_node(_composition.next_id, _element, _state);
+        array_push(_composition.nodes, _node);
+        _composition.next_id++;
+
+        if (!composition_create_bond(_composition, _attachment, _node.id, 1)) {
             array_pop(_composition.nodes);
             _composition.next_id--;
-            show_debug_message("[add] FAIL bond failed, rolled back node id=" + string(_id));
+            show_debug_message("[add] FAIL bond failed, rolled back node id=" + string(_node.id));
             return false;
         }
+
+        show_debug_message("[add] SUCCESS '" + string(_node.symbol) + "', total nodes="
+            + string(array_length(_composition.nodes))
+            + ", total bonds=" + string(array_length(_composition.bonds)));
+        return true;
     }
 
-    show_debug_message("[add] SUCCESS '" + string(_node.symbol) + "', total nodes="
+    // No free slot: hub replacement.
+    show_debug_message("[add] no free slot, trying hub replacement");
+
+    if (_element[2] < 1) {
+        show_debug_message("[add] FAIL new element has no valence to bond with");
+        return false;
+    }
+
+    var _replacement = composition_find_replacement(_composition);
+
+    if (is_undefined(_replacement)) {
+        show_debug_message("[add] FAIL no replacement bond available");
+        return false;
+    }
+
+    var _hub = composition_get_node(_composition, _replacement.hub_id);
+    var _d_new = abs(_hub.electronegativity - _element[3]);
+    var _delta = abs(_d_new - _replacement.d_bond);
+    var _chance = clamp(_delta * BOND_EN_WEIGHT, 0, 100);
+    var _roll = random(100);
+    var _success = (_roll < _chance);
+
+    show_debug_message("[replace] deltaEN_new=" + string(_d_new)
+        + ", deltaEN_bond=" + string(_replacement.d_bond)
+        + ", delta=" + string(_delta)
+        + ", chance=" + string(_chance) + "%"
+        + ", roll=" + string(_roll)
+        + " -> " + (_success ? "SUCCESS" : "FAIL"));
+
+    if (!_success) {
+        show_debug_message("[add] FAIL replacement roll failed, '" + string(_name) + "' did not join");
+        return false;
+    }
+
+    if (!composition_apply_replacement(_composition, _replacement, _element, _state)) {
+        show_debug_message("[add] FAIL replacement could not be applied");
+        return false;
+    }
+
+    show_debug_message("[add] SUCCESS '" + string(_element[0]) + "' replaced branch, total nodes="
         + string(array_length(_composition.nodes))
         + ", total bonds=" + string(array_length(_composition.bonds)));
 
     return true;
+}
+	
+	
+
+
+function composition_layout(_composition, _spacing) {
+    var _pos = {};
+
+    if (array_length(_composition.nodes) == 0) {
+        return _pos;
+    }
+
+    var _root = _composition.nodes[0].id;
+    var _out = {};   // id -> outward angle (degrees) from its parent
+
+    variable_struct_set(_pos, string(_root), { x: 0, y: 0 });
+    variable_struct_set(_out, string(_root), 0);
+
+    var _queue = [_root];
+
+    while (array_length(_queue) > 0) {
+        var _id = array_shift(_queue);
+        var _p = variable_struct_get(_pos, string(_id));
+        var _base = variable_struct_get(_out, string(_id));
+        var _is_root = (_id == _root);
+
+        // Neighbours that have not been placed yet
+        var _kids = [];
+
+        for (var i = 0; i < array_length(_composition.bonds); i++) {
+            var _bond = _composition.bonds[i];
+            var _other = undefined;
+
+            if (_bond.a == _id) {
+                _other = _bond.b;
+            } else if (_bond.b == _id) {
+                _other = _bond.a;
+            }
+
+            if (is_undefined(_other)) continue;
+            if (variable_struct_exists(_pos, string(_other))) continue;
+
+            array_push(_kids, _other);
+        }
+
+        var _k = array_length(_kids);
+
+        for (var c = 0; c < _k; c++) {
+            var _kid = _kids[c];
+
+            // A ring can reach the same node twice; place it only once
+            if (variable_struct_exists(_pos, string(_kid))) continue;
+
+            var _angle;
+
+            if (_is_root) {
+                // Root: spread children evenly around the full circle
+                _angle = c * 360 / _k;
+            } else {
+                // Other nodes: fan children out from the outward direction
+                _angle = _base + (c - (_k - 1) / 2) * 60;
+            }
+
+            variable_struct_set(_pos, string(_kid), {
+                x: _p.x + lengthdir_x(_spacing, _angle),
+                y: _p.y + lengthdir_y(_spacing, _angle)
+            });
+            variable_struct_set(_out, string(_kid), _angle);
+            array_push(_queue, _kid);
+        }
+    }
+
+    return _pos;
 }
