@@ -1,8 +1,12 @@
 /// @description 
 //Resolution
-#macro RES_W 320
-#macro RES_H 180
-#macro RES_SCALE 3
+#macro RES_W 1728
+#macro RES_H 972
+#macro RES_SCALE 1
+
+#macro DEFAULT_ZOOM 4
+#macro MIN_ZOOM 0.5
+#macro MAX_ZOOM 5 
 
 #macro CAM_SMOOTH 0.1
 
@@ -11,7 +15,7 @@ view_enabled = true;
 view_visible[0] = true;
 
 // Create camera
-camera = camera_create_view(0, 0, RES_W, RES_H);
+camera = camera_create_view(0, 0, RES_W / DEFAULT_ZOOM, RES_H / DEFAULT_ZOOM);
 
 target = Player_1
 

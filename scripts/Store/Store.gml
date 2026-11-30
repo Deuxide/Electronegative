@@ -3,36 +3,47 @@ function store(){
 #region Gaseous Elements
 
 global.gaseous_elements = [
-    // Symbol. name, valence, electronegativity, rarity, traits
-	// rarity scale from 1 to 10 ( not linear ), 10 being as the rarest
-	// traits/stats on a scale from 1 to 20, negative also works as the anti thing idk yea let's go
-	// TRAITS ARE STACKABLE LET'S GOOO
+    // Symbol, name, valence, electronegativity, rarity, traits, CPK color
+    // rarity scale from 1 to 10 (not linear), 10 being the rarest
+    // traits/stats on a scale from 1 to 20, negative also works
+    // TRAITS ARE STACKABLE LET'S GOOO
+
     ["H", "Hydrogen", 1, 2.1, 2, [
         ["Flammable", 4],
         ["Acidic", 8],
-		["Corrosive", 1]
-    ]],
+        ["Corrosive", 1]
+    ], #FFFFFF, 0.80 ],
 
-    ["C", "Carbon", 4, 2.5, 1, [  // the backbone of the composition
-	]],
+    ["C", "Carbon", 4, 2.5, 1, [ // backbone of molecules
+    ], #909090, 1.30 ],
 
     ["O", "Oxygen", 2, 3.5, 3, [
         ["Flammable", 2],
         ["Corrosive", 2]
-    ]],
+    ], #FF0D0D, 1.12 ],
 
-    ["P", "Phosphor", 2, 2.1, 4, [
+	["F", "Fluorine", 1, 4.0, 7, [
+	    ["Reactive", 16],
+	    ["Corrosive", 5]
+	], #90E050, 1.07 ],
+
+    ["P", "Phosphorus", 3, 2.1, 4, [
         ["Fluorescence", 15]
-    ]],
+    ], #FF8000, 1.39 ],
+
+	["S", "Sulfur", 2, 2.5, 5, [
+	    ["Flammable", 7],
+	    ["Toxic", 6]
+	], #FFFF30, 1.39 ],
 
     ["Cl", "Chlorine", 1, 3.0, 4, [
         ["Disinfectant", 7]
-    ]],
+    ], #00FF00, 1.34 ],
 
     ["Br", "Bromine", 1, 2.8, 6, [
         ["Flammable", -3],
         ["Corrosive", 4]
-    ]]
+    ], #B22222, 1.44 ]
 ];
 
 
