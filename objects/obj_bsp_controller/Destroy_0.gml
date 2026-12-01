@@ -1,0 +1,1 @@
+bsp_unload_floor(current_floor);

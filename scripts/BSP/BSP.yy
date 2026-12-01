@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"BSP",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"BSP",
+  "parent":{
+    "name":"Walls",
+    "path":"folders/Walls.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

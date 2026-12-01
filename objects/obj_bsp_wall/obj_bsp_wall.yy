@@ -1,9 +1,9 @@
 {
   "$GMObject":"",
-  "%Name":"Outer_Wall",
+  "%Name":"obj_bsp_wall",
   "eventList":[],
   "managed":true,
-  "name":"Outer_Wall",
+  "name":"obj_bsp_wall",
   "overriddenProperties":[],
   "parent":{
     "name":"Walls",
@@ -26,10 +26,10 @@
   "properties":[],
   "resourceType":"GMObject",
   "resourceVersion":"2.0",
-  "solid":false,
+  "solid":true,
   "spriteId":{
-    "name":"s_Outer_Wall",
-    "path":"sprites/s_Outer_Wall/s_Outer_Wall.yy",
+    "name":"s_8_Wall",
+    "path":"sprites/s_8_Wall/s_8_Wall.yy",
   },
   "spriteMaskId":null,
   "visible":true,

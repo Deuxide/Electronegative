@@ -4,9 +4,9 @@
 #macro RES_H 972
 #macro RES_SCALE 1
 
-#macro DEFAULT_ZOOM 4
-#macro MIN_ZOOM 0.5
-#macro MAX_ZOOM 5 
+#macro DEFAULT_ZOOM 6
+#macro MIN_ZOOM 0
+#macro MAX_ZOOM 8 
 
 #macro CAM_SMOOTH 0.1
 

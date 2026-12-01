@@ -15,6 +15,7 @@ global.gaseous_elements = [
     ], #FFFFFF, 0.80 ],
 
     ["C", "Carbon", 4, 2.5, 1, [ // backbone of molecules
+		["Flammable", -2]
     ], #909090, 1.30 ],
 
     ["O", "Oxygen", 2, 3.5, 3, [

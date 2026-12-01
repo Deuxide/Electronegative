@@ -1,0 +1,13 @@
+{
+  "Version": "1.0",
+  "assets": [
+    {
+      "export": 2,
+      "name": "s_Outer_Wall"
+    },
+    {
+      "export": 2,
+      "name": "Outer_Wall"
+    }
+  ]
+}

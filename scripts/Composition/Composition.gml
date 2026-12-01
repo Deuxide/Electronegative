@@ -108,7 +108,9 @@ function composition_make_node(_id, _element, _state) {
 
 
 // Used only when the composition has at least one free slot.
-// Picks the free-slot node with the largest deltaEN to the new element.
+// The bond is guaranteed here, so deltaEN is not used.
+// Picks the node with the highest total valence that still has a free slot.
+// Ties go to the most recent node.
 function composition_find_attachment(_composition, _new_valence, _new_electronegativity) {
     show_debug_message("[find_attachment] START new_valence=" + string(_new_valence)
         + ", new_EN=" + string(_new_electronegativity)
@@ -133,14 +135,11 @@ function composition_find_attachment(_composition, _new_valence, _new_electroneg
             continue;
         }
 
-        var _en_diff = abs(_node.electronegativity - _new_electronegativity);
-
-        // Largest deltaEN dominates (x100), then free valence, then recency.
-        var _score = (_en_diff * 100) + _free + (_node.id * 0.01);
+        // Highest total valence wins (carbon = 4). Recency breaks ties.
+        var _score = (_node.valence * 100) + (_node.id * 0.01);
 
         show_debug_message("[find_attachment] candidate id=" + string(_node.id)
             + " (" + string(_node.symbol) + "), free=" + string(_free)
-            + ", deltaEN=" + string(_en_diff)
             + ", score=" + string(_score));
 
         if (_score > _best_score) {
