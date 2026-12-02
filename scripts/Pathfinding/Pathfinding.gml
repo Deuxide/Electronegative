@@ -6,7 +6,7 @@
 // wall corners.
 // =====================================================================
 
-#macro PATH_NO_COST    1e18    // g-score of a cell not reached in this search
+#macro PATH_NO_COST    1000000000    // g-score of a cell not reached in this search
 #macro PATH_MAX_NODES  2500    // default expansion budget per search (frame-time cap)
 
 // The BSP floor grid of the current run, or undefined if none is loaded.
@@ -96,7 +96,8 @@ function path_find(_sx, _sy, _gx, _gy, _profile) {
             if (_closed[# _nx, _ny] == _id) continue;
 
             var _ng  = _cg + path_step_cost(_grid[# _nx, _ny], _profile);
-            var _old = (_stamp[# _nx, _ny] == _id) ? _g[# _nx, _ny] : PATH_NO_COST;
+            var _old = PATH_NO_COST;
+            if (_stamp[# _nx, _ny] == _id) _old = _g[# _nx, _ny];
             if (_ng < _old) {
                 _stamp[# _nx, _ny] = _id;
                 _g[# _nx, _ny] = _ng;
