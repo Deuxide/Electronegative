@@ -9,7 +9,7 @@
 // Gas: slow particles that grow, slide along walls, damage what is inside,
 //      and fade out after a while.
 //
-// Hit resolution is stubbed in spray_on_hit() until the enemy system exists.
+// Hits apply effects to enemies (see Status.gml). Sprays never deal damage directly.
 // =====================================================================
 
 #macro SPRAY_MAX_DROPLETS   4000
@@ -24,7 +24,6 @@
 #macro SPRAY_LIQUID_SPIN    4       // max spin per frame, degrees
 #macro SPRAY_GAS_SPIN       1       // max spin per frame, degrees
 
-#macro SPRAY_GAS_TICK       30      // frames between gas damage ticks
 #macro SPRAY_GAS_ALPHA      0.25    // max opacity of gas
 #macro SPRAY_GAS_FADE       0.3     // fraction of a gas particle's life spent fading out at the end
 #macro SPRAY_GAS_BOB        0.15    // gas size pulse, fraction of its size (0.15 = ±15%)
@@ -167,6 +166,25 @@ function spray_noisy_color(_c) {
 // Turns the composition into a flat struct the emitter reads.
 // All trait-to-spray mappings are tuning numbers, change them freely.
 // ---------------------------------------------------------------------
+// Turns the summed element traits into effects. Negative trait values count as 0 for now.
+// Each effect: id, strength, frames (droplet hit length), linger (gas, after leaving).
+function spray_effects_from_traits(_t) {
+    var _flam = max(0, spray_trait(_t, "Flammable"));
+    var _corr = max(0, spray_trait(_t, "Corrosive") + spray_trait(_t, "Acidic"));
+    var _tox  = max(0, spray_trait(_t, "Toxic"));
+    var _rea  = max(0, spray_trait(_t, "Reactive"));
+    var _fluo = max(0, spray_trait(_t, "Fluorescence"));
+
+    var _fx = [];
+    if (_flam > 0) array_push(_fx, { id: "burn",    strength: _flam * 0.1,                    frames: 60, linger: 0 });
+    if (_corr > 0) array_push(_fx, { id: "corrode", strength: _corr * 0.1,                    frames: 60, linger: 0 });
+    if (_tox  > 0) array_push(_fx, { id: "poison",  strength: _tox * 0.08,                    frames: 60, linger: 180 });
+    if (_rea  > 0) array_push(_fx, { id: "slow",    strength: min(_rea * 0.03, STATUS_SLOW_MAX), frames: 60, linger: 0 });
+    if (_fluo > 0) array_push(_fx, { id: "dazzle",  strength: 1,                               frames: 60, linger: 0 });
+    return _fx;
+}
+
+
 function spray_profile_from_composition(_composition, _temperature_k) {
     var _mode = composition_phase(_temperature_k);
     var _t = composition_evaluate(_composition);
@@ -180,30 +198,22 @@ function spray_profile_from_composition(_composition, _temperature_k) {
         _pierce += _composition.bonds[b].order - 1;
     }
 
-    var _corrosive  = spray_trait(_t, "Corrosive");
-    var _acidic     = spray_trait(_t, "Acidic");
     var _reactive   = spray_trait(_t, "Reactive");
-    var _flammable  = spray_trait(_t, "Flammable");
     var _toxic      = spray_trait(_t, "Toxic");
 
-    // Status effects are chances per hit, capped at 80%.
-    var _status = [];
-    var _burn = clamp(_flammable * 0.02, 0, 0.8);
-    var _corrode = clamp((_corrosive + _acidic) * 0.02, 0, 0.8);
-
-    if (_burn > 0)    array_push(_status, { id: "burn", chance: _burn });
-    if (_corrode > 0) array_push(_status, { id: "corrode", chance: _corrode });
+    // Disinfectant removes these effects from whatever it touches
+    var _cleanse = (spray_trait(_t, "Disinfectant") > 0) ? ["corrode", "poison"] : [];
 
     return {
         mode:        _mode,                                              // "gas" | "liquid" | "solid"
         color:       spray_color_for(_composition),
-        damage:      max(0, 2 + 0.5 * _corrosive + 0.5 * _acidic + 0.25 * _reactive),
         speed:       6,                                                  // px per frame, fixed
         range:       clamp(120 - 2 * _reactive, 40, 400),                 // px, higher Reactive = shorter
         spread:      clamp( _bonds, 5, 60),                       // half cone, degrees
         droplets:    clamp(1 + floor(_nodes / 2), 1, 8),                 // per burst
         pierce:      max(0, _pierce),
-        status:      _status,
+        effects:     spray_effects_from_traits(_t),                      // see Status.gml
+        cleanse:     _cleanse,
         gas_radius:  clamp(16 + 2 * _toxic, 8, 120),                     // gas: final size, px
         gas_life:    clamp(180 + 20 * _toxic, 60, 900)                   // gas: lifetime, frames
     };
@@ -374,10 +384,14 @@ function spray_gas_move(_g) {
 // The only function that acts on enemies. Connect it when the enemy system exists.
 // ---------------------------------------------------------------------
 function spray_on_hit(_enemy, _profile) {
-    // enemy_take_damage(_enemy, _profile.damage);
-    // for (var i = 0; i < array_length(_profile.status); i++) {
-    //     if (random(1) < _profile.status[i].chance) enemy_apply_status(_enemy, _profile.status[i].id);
-    // }
+    if (!instance_exists(_enemy)) return;
+
+    for (var i = 0; i < array_length(_profile.effects); i++) {
+        var _e = _profile.effects[i];
+        status_apply(_enemy, _e.id, _e.strength, _e.frames, 0);   // droplets don't linger
+    }
+
+    status_cleanse(_enemy, _profile.cleanse);
 }
 
 
@@ -503,7 +517,7 @@ function spray_update_gas(_has_enemy) {
         // Damage ticks: everything inside the particle's area
         _p.tick++;
 
-        if (_p.tick >= SPRAY_GAS_TICK) {
+        if (_p.tick >= STATUS_GAS_CONTACT) {
             _p.tick = 0;
 
             if (_has_enemy) {
@@ -511,7 +525,7 @@ function spray_update_gas(_has_enemy) {
                 var _n = array_length(_targets);
 
                 for (var e = 0; e < _n; e++) {
-                    spray_on_hit(_targets[e], _p.profile);
+                    status_gas_contact(_targets[e], _p.profile);
                 }
             }
         }

@@ -1,0 +1,136 @@
+// =====================================================================
+// Status.gml : effects on enemies. Sprays don't damage enemies directly.
+// They apply effects, and the effects do the damage or the slowing.
+//
+// Effect ids:
+//   burn     : damage over time   (strength = damage per second)
+//   corrode  : damage over time   (strength = damage per second)
+//   poison   : damage over time   (strength = damage per second)
+//   slow     : move speed down    (strength = fraction, up to STATUS_SLOW_MAX)
+//   dazzle   : cannot chase       (strength unused, just needs to be on)
+//
+// Rules:
+//   - Effects don't stack. Re-applying refreshes the timer. The strength
+//     is the higher of the old and new values while the effect is still on.
+//   - A droplet hit gives a timed effect.
+//   - Gas refreshes its effects every STATUS_GAS_CONTACT frames while the
+//     enemy is inside. Leaving gas ends the effect quickly, unless the
+//     effect has a linger time (poison).
+// =====================================================================
+
+#macro STATUS_GAS_CONTACT  6     // frames between gas contact checks
+#macro STATUS_GAS_MARGIN   2     // extra frames a gas effect lasts past one contact check
+#macro STATUS_SLOW_MAX     0.8   // a slow can never stop an enemy completely
+#macro STATUS_SEC          60    // frames per second, to turn damage per second into damage per frame
+
+// True for effects that deal damage over time.
+function status_is_dot(_id) {
+    return _id == "burn" || _id == "corrode" || _id == "poison";
+}
+
+// True while an effect entry is doing anything (on, or lingering).
+function status_entry_active(_e) {
+    return _e.timer > 0 || _e.linger_left > 0;
+}
+
+// Adds or refreshes an effect on an enemy.
+//   _frames: how long the effect stays on after this application
+//   _linger: how long it keeps working after it stops being refreshed (0 for none)
+function status_apply(_enemy, _id, _strength, _frames, _linger) {
+    if (!instance_exists(_enemy)) return;
+
+    var _list = _enemy.status;
+    for (var i = 0; i < array_length(_list); i++) {
+        var _e = _list[i];
+        if (_e.id == _id) {
+            // A fresh effect takes the new strength. A running one keeps the stronger value.
+            if (!status_entry_active(_e)) {
+                _e.strength = _strength;
+            } else {
+                _e.strength = max(_e.strength, _strength);
+            }
+            _e.timer = max(_e.timer, _frames);
+            _e.linger_left = max(_e.linger_left, _linger);
+            return;
+        }
+    }
+
+    array_push(_list, {
+        id: _id,
+        strength: _strength,
+        timer: _frames,         // frames left while on
+        linger_left: _linger    // frames left after it stops being refreshed
+    });
+}
+
+// Runs once per frame for an enemy: deals damage over time and counts effects down.
+function status_update(_enemy) {
+    var _list = _enemy.status;
+
+    for (var i = array_length(_list) - 1; i >= 0; i--) {
+        var _e = _list[i];
+
+        if (status_entry_active(_e) && status_is_dot(_e.id)) {
+            _enemy.hp -= _e.strength / STATUS_SEC;
+        }
+
+        if (_e.timer > 0) {
+            _e.timer--;
+        } else if (_e.linger_left > 0) {
+            _e.linger_left--;
+        } else {
+            array_delete(_list, i, 1);
+        }
+    }
+}
+
+// True if an effect with this id is on (or lingering) on the enemy.
+function status_has(_enemy, _id) {
+    if (!instance_exists(_enemy)) return false;
+
+    var _list = _enemy.status;
+    for (var i = 0; i < array_length(_list); i++) {
+        if (_list[i].id == _id && status_entry_active(_list[i])) return true;
+    }
+    return false;
+}
+
+// Speed multiplier from active slow effects: 1 = normal, lower = slower.
+function status_slow_mult(_enemy) {
+    if (!instance_exists(_enemy)) return 1;
+
+    var _slow = 0;
+    var _list = _enemy.status;
+    for (var i = 0; i < array_length(_list); i++) {
+        var _e = _list[i];
+        if (_e.id == "slow" && status_entry_active(_e)) {
+            _slow = max(_slow, _e.strength);
+        }
+    }
+    return 1 - clamp(_slow, 0, STATUS_SLOW_MAX);
+}
+
+// Removes effects with the given ids. Used by cleansing sprays.
+function status_cleanse(_enemy, _ids) {
+    if (!instance_exists(_enemy) || array_length(_ids) == 0) return;
+
+    var _list = _enemy.status;
+    for (var i = array_length(_list) - 1; i >= 0; i--) {
+        if (array_contains(_ids, _list[i].id)) {
+            array_delete(_list, i, 1);
+        }
+    }
+}
+
+// Called every STATUS_GAS_CONTACT frames for each enemy inside a gas particle.
+// Refreshes the gas effects, then applies any cleansing.
+function status_gas_contact(_enemy, _profile) {
+    if (!instance_exists(_enemy)) return;
+
+    for (var i = 0; i < array_length(_profile.effects); i++) {
+        var _e = _profile.effects[i];
+        status_apply(_enemy, _e.id, _e.strength, STATUS_GAS_CONTACT + STATUS_GAS_MARGIN, _e.linger);
+    }
+
+    status_cleanse(_enemy, _profile.cleanse);
+}

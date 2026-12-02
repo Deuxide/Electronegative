@@ -2,7 +2,8 @@
 // Children change traits in their own Create (after event_inherited()).
 
 spd = 1.2;               // base path speed, px per step (scaled by personality)
-hp = 10;                 // kept for the spray system; enemies cannot attack yet
+hp = 10;                 // enemies die at 0 hp (effects do the damage)
+status = [];             // active effects, see Status.gml
 depth = 9;               // just under the player (10)
 sprite_idle = noone;     // no sprite yet: Draw uses a placeholder circle
 

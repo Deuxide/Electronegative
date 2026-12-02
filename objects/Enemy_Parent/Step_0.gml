@@ -1,6 +1,14 @@
+// ---- Effects: damage over time, timers, death ----
+status_update(id);
+if (hp <= 0) {
+    instance_destroy();
+    exit;
+}
+
 // ---- Sense: chase while the nearest player is in aggro range ----
 var _p = instance_nearest(x, y, Player_Parent);
-var _sees = (_p != noone) && (point_distance(x, y, _p.x, _p.y) <= path_profile.aggro_range);
+var _sees = (_p != noone) && (point_distance(x, y, _p.x, _p.y) <= path_profile.aggro_range)
+    && !status_has(id, "dazzle");   // dazzled enemies can't chase
 
 if (_sees && state != "chase") {
     state = "chase";
@@ -14,7 +22,7 @@ if (!_sees && state == "chase") {
 }
 
 // This enemy's own base speed
-var _spd_now = spd * personality.speed_mult;
+var _spd_now = spd * personality.speed_mult * status_slow_mult(id);   // slow effects
 
 // ---- Think and move ----
 if (state == "chase") {
