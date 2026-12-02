@@ -34,14 +34,31 @@ function enemy_tile_y(_py) { return floor(_py / BSP_TILE); }
 // Pixel coordinate of a tile's centre
 function enemy_tile_center(_t) { return _t * BSP_TILE + BSP_TILE / 2; }
 
-// True if an enemy box centred on (_x, _y) lies entirely on walkable floor.
-function enemy_box_open(_x, _y) {
+// Box edges relative to the origin, taken from the sprite's bounding box.
+// With no sprite, falls back to the fixed ENEMY_HALF square.
+function enemy_box_offsets(_spr) {
+    if (_spr == noone || _spr < 0) {
+        return { l: -ENEMY_HALF, r: ENEMY_HALF - 1, t: -ENEMY_HALF, b: ENEMY_HALF - 1 };
+    }
+    var _ox = sprite_get_xoffset(_spr);
+    var _oy = sprite_get_yoffset(_spr);
+    return {
+        l: sprite_get_bbox_left(_spr)   - _ox,
+        r: sprite_get_bbox_right(_spr)  - _ox,
+        t: sprite_get_bbox_top(_spr)    - _oy,
+        b: sprite_get_bbox_bottom(_spr) - _oy
+    };
+}
+
+// True if the enemy's sprite box centred on (_x, _y) lies entirely on walkable floor.
+function enemy_box_open(_x, _y, _spr) {
     var _grid = path_get_grid();
     if (_grid == undefined) return false;
-    var _l = enemy_tile_x(_x - ENEMY_HALF);
-    var _r = enemy_tile_x(_x + ENEMY_HALF - 1);
-    var _t = enemy_tile_y(_y - ENEMY_HALF);
-    var _b = enemy_tile_y(_y + ENEMY_HALF - 1);
+    var _o = enemy_box_offsets(_spr);
+    var _l = enemy_tile_x(_x + _o.l);
+    var _r = enemy_tile_x(_x + _o.r);
+    var _t = enemy_tile_y(_y + _o.t);
+    var _b = enemy_tile_y(_y + _o.b);
     return path_tile_open(_grid, _l, _t) && path_tile_open(_grid, _r, _t)
         && path_tile_open(_grid, _l, _b) && path_tile_open(_grid, _r, _b);
 }
@@ -54,7 +71,7 @@ function enemy_spawn_on_floor(_obj, _count) {
         _tries++;
         var _px = enemy_tile_center(irandom(BSP_MAP_W - 1));
         var _py = enemy_tile_center(irandom(BSP_MAP_H - 1));
-        if (!enemy_box_open(_px, _py)) continue;
+        if (!enemy_box_open(_px, _py, object_get_sprite(_obj))) continue;
         if (point_distance(_px, _py, ENEMY_START_X, ENEMY_START_Y) < ENEMY_SPAWN_CLEAR) continue;
         array_push(_made, instance_create_layer(_px, _py, BSP_LAYER, _obj));
     }

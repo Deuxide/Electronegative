@@ -60,8 +60,8 @@ if (array_length(path) > 0) {
         var _vx = (_wx - x) / _dist * spd;
         var _vy = (_wy - y) / _dist * spd;
         var _moved = false;
-        if (enemy_box_open(x + _vx, y)) { x += _vx; _moved = true; }
-        if (enemy_box_open(x, y + _vy)) { y += _vy; _moved = true; }
+        if (enemy_box_open(x + _vx, y, sprite_index)) { x += _vx; _moved = true; }
+        if (enemy_box_open(x, y + _vy, sprite_index)) { y += _vy; _moved = true; }
 
         if (_moved) stuck_timer = 0;
         else stuck_timer++;
