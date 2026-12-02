@@ -4,37 +4,44 @@ var _sees = (_p != noone) && (point_distance(x, y, _p.x, _p.y) <= path_profile.a
 
 if (_sees && state != "chase") {
     state = "chase";
-    path = [];
+    path_end();
     path_timer = 0;
 }
 if (!_sees && state == "chase") {
     state = "idle";
-    path = [];
-    wait_timer = irandom_range(path_profile.wait_min, path_profile.wait_max);
+    path_end();
+    wait_timer = enemy_idle_frames(path_profile, personality);
 }
 
-var _tx = enemy_tile_x(x);
-var _ty = enemy_tile_y(y);
+// This enemy's own base speed
+var _spd_now = spd * personality.speed_mult;
 
-// ---- Think: decide the next path ----
+// ---- Think and move ----
 if (state == "chase") {
     path_timer--;
     if (path_timer <= 0) {
         path_timer = path_profile.repath_frames;
-        var _new = path_find(_tx, _ty, enemy_tile_x(_p.x), enemy_tile_y(_p.y), path_profile);
-        if (_new != undefined) path = _new;
+
+        // Aim a little off the player so enemies don't all converge on one line.
+        // Falls back to the exact player position if the offset point is blocked.
+        var _off = enemy_aim_offset(personality);
+        var _tx = clamp(_p.x + _off.x, 0, room_width - 1);
+        var _ty = clamp(_p.y + _off.y, 0, room_height - 1);
+        if (!enemy_path_to(path, x, y, _tx, _ty, _spd_now, path_profile.allow_diagonal)) {
+            enemy_path_to(path, x, y, _p.x, _p.y, _spd_now, path_profile.allow_diagonal);
+        }
     }
 } else {
-    if (state == "wander" && array_length(path) == 0) {
+    // path_speed drops to 0 when a wander path reaches its end
+    if (state == "wander" && path_speed == 0) {
         state = "idle";
-        wait_timer = irandom_range(path_profile.wait_min, path_profile.wait_max);
+        wait_timer = enemy_idle_frames(path_profile, personality);
     }
     if (state == "idle") {
         wait_timer--;
         if (wait_timer <= 0) {
-            var _w = enemy_pick_wander(_tx, _ty, enemy_tile_x(home_x), enemy_tile_y(home_y), path_profile);
-            if (_w != undefined) {
-                path = _w;
+            var _ok = enemy_pick_wander(path, x, y, enemy_tile_x(home_x), enemy_tile_y(home_y), _spd_now, path_profile);
+            if (_ok) {
                 state = "wander";
             } else {
                 wait_timer = path_profile.wait_min;
@@ -43,34 +50,34 @@ if (state == "chase") {
     }
 }
 
-// ---- Move along the path, one axis at a time so walls slide ----
-if (array_length(path) > 0) {
-    var _next = path[0];
-    var _wx = enemy_tile_center(_next.x);
-    var _wy = enemy_tile_center(_next.y);
-    var _dist = point_distance(x, y, _wx, _wy);
+// ---- Wobble: speed rises and falls while a path is running ----
+// Only while moving (path_speed > 0), so the end-of-path stop still works.
+if (path_speed > 0) {
+    var _wave = sin(current_time * personality.wobble_rate + personality.wobble_phase);
+    path_speed = max(0.2, _spd_now * (1 + personality.wobble_amp * _wave));
+}
 
-    if (_dist <= spd) {
-        // Waypoint reached (tile centres are always open)
-        x = _wx;
-        y = _wy;
-        array_delete(path, 0, 1);
-        stuck_timer = 0;
-    } else {
-        var _vx = (_wx - x) / _dist * spd;
-        var _vy = (_wy - y) / _dist * spd;
-        var _moved = false;
-        if (enemy_box_open(x + _vx, y)) { x += _vx; _moved = true; }
-        if (enemy_box_open(x, y + _vy)) { y += _vy; _moved = true; }
-
-        if (_moved) stuck_timer = 0;
-        else stuck_timer++;
-
-        // Blocked for too long: drop the path and plan again
-        if (stuck_timer > 20) {
-            path = [];
-            path_timer = 0;
-            stuck_timer = 0;
+// ---- Separation: push away from nearby enemies so they form a crowd, not one blob ----
+_push_x = 0;
+_push_y = 0;
+with (Enemy_Parent) {
+    if (id != other.id) {
+        var _d = point_distance(x, y, other.x, other.y);
+        if (_d < ENEMY_SEP_RADIUS && _d > 0.01) {
+            // Closer neighbours push harder
+            var _k = (ENEMY_SEP_RADIUS - _d) / ENEMY_SEP_RADIUS;
+            other._push_x += (other.x - x) / _d * _k;
+            other._push_y += (other.y - y) / _d * _k;
         }
     }
+}
+
+var _plen = point_distance(0, 0, _push_x, _push_y);
+if (_plen > 0) {
+    var _step = min(_plen, ENEMY_SEP_PUSH);
+    var _nx = x + _push_x / _plen * _step;
+    var _ny = y + _push_y / _plen * _step;
+    // Only move where the box still fits on the floor (no pushing into walls)
+    if (enemy_box_open(_nx, y, sprite_index)) x = _nx;
+    if (enemy_box_open(x, _ny, sprite_index)) y = _ny;
 }
