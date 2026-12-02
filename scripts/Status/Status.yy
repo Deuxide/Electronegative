@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"Status",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"Status",
+  "parent":{
+    "name":"Enemies",
+    "path":"folders/Enemies.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

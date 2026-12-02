@@ -1,8 +1,13 @@
 // Enemy base. Planning and movement use the mp_grid through the path resource.
 // Children change traits in their own Create (after event_inherited()).
 
-spd = 1.2;               // base path speed, px per step (scaled by personality)
-hp = 10;                 // kept for the spray system; enemies cannot attack yet
+spd = 1.1;               // base path speed, px per step (scaled by personality)
+hp = 10;                 // enemies die at 0 hp (effects do the damage)
+status = [];             // active effects, see Status.gml
+armor = 0;              // base armor, weakened by corrode (nothing takes armor-reduced hits yet)
+attack = 1;             // base attack multiplier, weakened by corrode (enemies can't attack yet)
+flash_timer = 0;        // frames of white flash left, set when hp drops
+hp_flash_ref = hp;       // hp at the last flash, so the flash waits for a real drop
 depth = 9;               // just under the player (10)
 sprite_idle = noone;     // no sprite yet: Draw uses a placeholder circle
 
