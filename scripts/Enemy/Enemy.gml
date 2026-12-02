@@ -1,30 +1,24 @@
 // =====================================================================
-// Enemy.gml : enemy helpers. Box-on-floor test, spawning, default
-// pathing profile. Enemy_Parent and its children use these.
-// Enemies move on the BSP tile grid instead of move_and_collide, so they
-// need no sprite and follow the same walls the path search uses.
+// Enemy.gml : enemy helpers. Planning and moving on the mp_grid,
+// spawning, and the default traits. Enemy_Parent and its children use these.
 // =====================================================================
 
-#macro ENEMY_HALF         3       // half-size of the enemy box, px (6 px box fits a 16 px hallway)
+#macro ENEMY_HALF         3       // half-size of the enemy box, px, used only for spawning
 #macro ENEMY_SPAWN_COUNT  6       // enemies placed per floor
 #macro ENEMY_SPAWN_CLEAR  96      // min px from the player start to a spawn point
 #macro ENEMY_START_X      720     // player start in Main_Menu (Player_1)
 #macro ENEMY_START_Y      400
 #macro ENEMY_DEBUG_PATHS  false   // draw planned paths and aggro range
 
-// Default pathing traits. Children override fields in their own Create.
+// Default traits. Children override fields in their own Create.
 function enemy_default_profile() {
     return {
-        max_nodes: PATH_MAX_NODES,   // search budget per path
-        repath_frames: 20,           // frames between chase repaths
-        cost_floor: 1,               // cost to step onto a room tile
-        cost_corridor: 1,            // cost to step onto a hallway tile
-        cost_door: 1,                // cost to step onto a doorway
-        allow_diagonal: true,        // 8-direction moves, never past a wall corner
-        aggro_range: 120,            // px: start chasing when the player is this close
-        wander_radius: 6,            // tiles around home used for wandering
-        wait_min: 30,                // frames idle between wanders
-        wait_max: 120
+        repath_frames: 20,       // frames between chase repaths
+        aggro_range: 120,        // px: start chasing when the player is this close
+        wander_radius: 6,        // tiles around home used for wandering
+        wait_min: 30,            // frames idle between wanders
+        wait_max: 120,
+        allow_diagonal: true     // diagonal moves on the navigation grid
     };
 }
 
@@ -35,7 +29,7 @@ function enemy_tile_y(_py) { return floor(_py / BSP_TILE); }
 // Pixel coordinate of a tile's centre
 function enemy_tile_center(_t) { return _t * BSP_TILE + BSP_TILE / 2; }
 
-// Box edges relative to the origin, taken from the sprite's bounding box.
+// Box edges relative to the origin, taken from a sprite's bounding box.
 // With no sprite, falls back to the fixed ENEMY_HALF square.
 function enemy_box_offsets(_spr) {
     if (_spr == noone || _spr < 0) {
@@ -51,7 +45,8 @@ function enemy_box_offsets(_spr) {
     };
 }
 
-// True if the enemy's sprite box centred on (_x, _y) lies entirely on walkable floor.
+// True if the enemy's box centred on (_x, _y) lies entirely on walkable floor.
+// Used for spawning only. Movement follows the mp_grid instead.
 function enemy_box_open(_x, _y, _spr) {
     var _grid = path_get_grid();
     if (_grid == undefined) return false;
@@ -79,14 +74,28 @@ function enemy_spawn_on_floor(_obj, _count) {
     return _made;
 }
 
-// Picks a random reachable tile near home and returns the path to it, or undefined.
-function enemy_pick_wander(_sx, _sy, _home_x, _home_y, _profile) {
+// Plans a path on the mp_grid from (_x, _y) to (_tx, _ty) in pixels and starts following it.
+// Returns true if a route was found.
+function enemy_path_to(_path_id, _x, _y, _tx, _ty, _spd, _diag) {
+    var _mp = path_get_mp_grid();
+    if (_mp == undefined) return false;
+    var _ok = mp_grid_path(_mp, _path_id, _x, _y, _tx, _ty, _diag);
+    if (_ok) path_start(_path_id, _spd, path_action_stop, false);
+    return _ok;
+}
+
+// Picks a random tile near home that can be reached, and starts walking there. Returns true on success.
+function enemy_pick_wander(_path_id, _x, _y, _home_tx, _home_ty, _spd, _profile) {
+    var _grid = path_get_grid();
+    if (_grid == undefined) return false;
     var _r = _profile.wander_radius;
     for (var _try = 0; _try < 8; _try++) {
-        var _tx = clamp(_home_x + irandom_range(-_r, _r), 0, BSP_MAP_W - 1);
-        var _ty = clamp(_home_y + irandom_range(-_r, _r), 0, BSP_MAP_H - 1);
-        var _p = path_find(_sx, _sy, _tx, _ty, _profile);
-        if (_p != undefined && array_length(_p) > 0) return _p;
+        var _tx = clamp(_home_tx + irandom_range(-_r, _r), 0, BSP_MAP_W - 1);
+        var _ty = clamp(_home_ty + irandom_range(-_r, _r), 0, BSP_MAP_H - 1);
+        if (!path_tile_open(_grid, _tx, _ty)) continue;
+        if (enemy_path_to(_path_id, _x, _y, enemy_tile_center(_tx), enemy_tile_center(_ty), _spd, _profile.allow_diagonal)) {
+            return true;
+        }
     }
-    return undefined;
+    return false;
 }
