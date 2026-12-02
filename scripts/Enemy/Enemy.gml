@@ -20,6 +20,7 @@ function enemy_default_profile() {
         cost_floor: 1,               // cost to step onto a room tile
         cost_corridor: 1,            // cost to step onto a hallway tile
         cost_door: 1,                // cost to step onto a doorway
+        allow_diagonal: true,        // 8-direction moves, never past a wall corner
         aggro_range: 120,            // px: start chasing when the player is this close
         wander_radius: 6,            // tiles around home used for wandering
         wait_min: 30,                // frames idle between wanders

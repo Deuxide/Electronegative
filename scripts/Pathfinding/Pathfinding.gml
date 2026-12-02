@@ -44,6 +44,9 @@ function path_step_cost(_tile, _profile) {
 }
 
 // A* from (_sx, _sy) to (_gx, _gy), in tile coordinates.
+// Moves are 4-directional, or 8-directional when _profile.allow_diagonal is true.
+// A diagonal step needs both orthogonal neighbours walkable, so it never slips past a wall corner.
+// Diagonal steps cost sqrt(2) times the tile cost.
 // Returns an array of {x, y} tiles, excluding the start and ending at the goal.
 // Returns [] if already there, or undefined if no route fits the budget.
 function path_find(_sx, _sy, _gx, _gy, _profile) {
@@ -61,10 +64,15 @@ function path_find(_sx, _sy, _gx, _gy, _profile) {
     var _g      = global.path_g;
     var _from   = global.path_from;
 
+    // Directions: 0-3 orthogonal, 4-7 diagonal
+    var _diag = variable_struct_exists(_profile, "allow_diagonal") && _profile.allow_diagonal;
+    var _ndir = _diag ? 8 : 4;
+    var _dx = [1, -1, 0, 0, 1, 1, -1, -1];
+    var _dy = [0, 0, 1, -1, 1, -1, 1, -1];
+    var _sqrt2 = 1.41421356;
+
     // Smallest step cost keeps the heuristic admissible
     var _hmin = min(_profile.cost_floor, _profile.cost_corridor, _profile.cost_door);
-    var _dx = [1, -1, 0, 0];
-    var _dy = [0, 0, 1, -1];
 
     var _start = _sx + _sy * BSP_MAP_W;
     var _goal  = _gx + _gy * BSP_MAP_W;
@@ -72,7 +80,7 @@ function path_find(_sx, _sy, _gx, _gy, _profile) {
     var _open = ds_priority_create();
     _stamp[# _sx, _sy] = _id;
     _g[# _sx, _sy] = 0;
-    ds_priority_add(_open, _start, (abs(_sx - _gx) + abs(_sy - _gy)) * _hmin);
+    ds_priority_add(_open, _start, path_heuristic(_sx, _sy, _gx, _gy, _hmin, _diag));
 
     var _found = false;
     var _expanded = 0;
@@ -89,20 +97,31 @@ function path_find(_sx, _sy, _gx, _gy, _profile) {
         if (_cur == _goal) { _found = true; break; }
 
         var _cg = _g[# _cx, _cy];
-        for (var _d = 0; _d < 4; _d++) {
+        for (var _d = 0; _d < _ndir; _d++) {
             var _nx = _cx + _dx[_d];
             var _ny = _cy + _dy[_d];
+            var _is_diag = (_d >= 4);
+
             if (!path_tile_open(_grid, _nx, _ny)) continue;
             if (_closed[# _nx, _ny] == _id) continue;
 
-            var _ng  = _cg + path_step_cost(_grid[# _nx, _ny], _profile);
-			var _old = PATH_NO_COST;
-			if (_stamp[# _nx, _ny] == _id) _old = _g[# _nx, _ny];
+            // No cutting corners: both orthogonal neighbours must be open
+            if (_is_diag) {
+                if (!path_tile_open(_grid, _cx + _dx[_d], _cy)) continue;
+                if (!path_tile_open(_grid, _cx, _cy + _dy[_d])) continue;
+            }
+
+            var _step = path_step_cost(_grid[# _nx, _ny], _profile);
+            if (_is_diag) _step *= _sqrt2;
+
+            var _ng  = _cg + _step;
+            var _old = PATH_NO_COST;
+            if (_stamp[# _nx, _ny] == _id) _old = _g[# _nx, _ny];
             if (_ng < _old) {
                 _stamp[# _nx, _ny] = _id;
                 _g[# _nx, _ny] = _ng;
                 _from[# _nx, _ny] = _cur;
-                var _h = (abs(_nx - _gx) + abs(_ny - _gy)) * _hmin;
+                var _h = path_heuristic(_nx, _ny, _gx, _gy, _hmin, _diag);
                 ds_priority_add(_open, _nx + _ny * BSP_MAP_W, _ng + _h);
             }
         }
@@ -121,4 +140,15 @@ function path_find(_sx, _sy, _gx, _gy, _profile) {
         _c = _from[# _px, _py];
     }
     return _path;
+}
+
+// Admissible estimate of the cost from (_x, _y) to the goal.
+// Octile distance when diagonal moves are allowed, Manhattan otherwise.
+function path_heuristic(_x, _y, _gx, _gy, _hmin, _diag) {
+    var _ax = abs(_x - _gx);
+    var _ay = abs(_y - _gy);
+    if (_diag) {
+        return _hmin * (max(_ax, _ay) + (1.41421356 - 1) * min(_ax, _ay));
+    }
+    return _hmin * (_ax + _ay);
 }
