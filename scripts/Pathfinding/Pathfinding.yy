@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"Pathfinding",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"Pathfinding",
+  "parent":{
+    "name":"Gamevidia",
+    "path":"Gamevidia.yyp",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
