@@ -25,6 +25,7 @@
 #macro STATUS_DOT_MIN        5     // damage per second at the lowest damage-trait total
 #macro STATUS_DOT_MAX        20    // damage per second cap (10 damage per 0.5 s)
 #macro STATUS_DOT_PER_POINT  0.25  // extra damage per second for each damage-trait point
+#macro GAS_SIZE_NERF_MIN   0.5   // a fully grown gas cloud keeps this fraction of its strength (1 = no nerf)
 
 // True for effects that deal damage over time.
 function status_is_dot(_id) {
@@ -131,14 +132,29 @@ function status_cleanse(_enemy, _ids) {
     }
 }
 
+// Sets an active effect's strength directly. Gas uses this, because its strength
+// changes as the cloud grows, so a stronger old value must not stick around.
+function status_set_strength(_enemy, _id, _strength) {
+    var _list = _enemy.status;
+    for (var i = 0; i < array_length(_list); i++) {
+        if (_list[i].id == _id) {
+            _list[i].strength = _strength;
+            return;
+        }
+    }
+}
+
 // Called every STATUS_GAS_CONTACT frames for each enemy inside a gas particle.
+// _size_mult: 1 for a fresh cloud, down to GAS_SIZE_NERF_MIN for a fully grown one.
 // Refreshes the gas effects, then applies any cleansing.
-function status_gas_contact(_enemy, _profile) {
+function status_gas_contact(_enemy, _profile, _size_mult = 1) {
     if (!instance_exists(_enemy)) return;
 
     for (var i = 0; i < array_length(_profile.effects); i++) {
         var _e = _profile.effects[i];
-        status_apply(_enemy, _e.id, _e.strength, STATUS_GAS_CONTACT + STATUS_GAS_MARGIN, _e.linger);
+        var _str = _e.strength * _size_mult;
+        status_apply(_enemy, _e.id, _str, STATUS_GAS_CONTACT + STATUS_GAS_MARGIN, _e.linger);
+        status_set_strength(_enemy, _e.id, _str);
     }
 
     status_cleanse(_enemy, _profile.cleanse);

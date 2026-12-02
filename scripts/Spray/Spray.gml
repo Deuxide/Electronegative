@@ -35,6 +35,7 @@
 #macro SPRAY_INHERIT        1.0     // fraction of the player's velocity the spray inherits
 
 #macro SPRAY_BATCH_SQUARES  1000    // squares per primitive batch when drawing
+#macro GAS_TRAIT_MULT      0.75    // gas compositions: every effect strength is multiplied by this
 
 
 // ---- Setup ----
@@ -215,6 +216,14 @@ function spray_profile_from_composition(_composition, _temperature_k) {
 
     var _cleanse = [];   // Disinfectant does nothing for now
 
+    // Gas is weaker overall: every effect strength is scaled down.
+    var _fx = spray_effects_from_traits(_t);
+    if (_mode == "gas") {
+        for (var f = 0; f < array_length(_fx); f++) {
+            _fx[f].strength *= GAS_TRAIT_MULT;
+        }
+    }
+
     return {
         mode:        _mode,                                              // "gas" | "liquid" | "solid"
         color:       spray_color_for(_composition),
@@ -223,7 +232,7 @@ function spray_profile_from_composition(_composition, _temperature_k) {
         spread:      clamp( _bonds, 5, 60),                       // half cone, degrees
         droplets:    clamp(1 + floor(_nodes / 2), 1, 8),                 // per burst
         pierce:      max(0, _pierce),
-        effects:     spray_effects_from_traits(_t),                      // see Status.gml
+        effects:     _fx,                                                // see Status.gml
         cleanse:     _cleanse,
         gas_radius:  clamp(16 + 2 * _toxic, 8, 120),                     // gas: final size, px
         gas_life:    clamp(180 + 20 * _toxic, 60, 900)                   // gas: lifetime, frames
@@ -532,11 +541,15 @@ function spray_update_gas(_has_enemy) {
             _p.tick = 0;
 
             if (_has_enemy) {
+                // The bigger the cloud, the weaker its effects (see GAS_SIZE_NERF_MIN)
+                var _size_t = clamp((_p.half - SPRAY_SIZE) / max(1, _p.max_r - SPRAY_SIZE), 0, 1);
+                var _size_mult = lerp(1, GAS_SIZE_NERF_MIN, _size_t);
+
                 var _targets = spray_find_enemies_in_radius(_p.x, _p.y, _p.half);
                 var _n = array_length(_targets);
 
                 for (var e = 0; e < _n; e++) {
-                    status_gas_contact(_targets[e], _p.profile);
+                    status_gas_contact(_targets[e], _p.profile, _size_mult);
                 }
             }
         }
