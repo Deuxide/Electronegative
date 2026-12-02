@@ -55,8 +55,14 @@ function enemy_box_open(_x, _y, _spr) {
     var _r = enemy_tile_x(_x + _o.r);
     var _t = enemy_tile_y(_y + _o.t);
     var _b = enemy_tile_y(_y + _o.b);
-    return path_tile_open(_grid, _l, _t) && path_tile_open(_grid, _r, _t)
-        && path_tile_open(_grid, _l, _b) && path_tile_open(_grid, _r, _b);
+    // Check every tile the box covers, not just the corners: a box wider than 8 px
+    // can cross a one-tile wall with its corners still on floor
+    for (var _tx = _l; _tx <= _r; _tx++) {
+        for (var _ty = _t; _ty <= _b; _ty++) {
+            if (!path_tile_open(_grid, _tx, _ty)) return false;
+        }
+    }
+    return true;
 }
 
 // Per-enemy personality, rolled once in Create. Makes each enemy move a little differently.
