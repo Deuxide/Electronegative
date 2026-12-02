@@ -5,7 +5,7 @@ if (sprite_index != noone) {
     var _col = c_white;
     if (state == "wander") _col = c_yellow;
     if (state == "chase")  _col = c_red;
-    draw_circle_colour(x, y, ENEMY_HALF + 1, _col, _col, false);
+    draw_circle_colour(x, y, ENEMY_HALF + 10, _col, _col, false);
 }
 
 if (ENEMY_DEBUG_PATHS) {

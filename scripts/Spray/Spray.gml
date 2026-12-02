@@ -555,10 +555,6 @@ function spray_draw_rotated_square(_x, _y, _half, _angle) {
 function spray_draw() {
     spray_system_init();
 
-    // Counter first, so it also shows 0.
-    // x / y belong to the instance calling spray_draw().
-    draw_text(x + 10, y + 10, "Gas: " + string(array_length(global.spray_gas)) + " / " + string(SPRAY_MAX_GAS));
-
     // Gas first, under the liquid. Grows, pulses, and fades at the end of its life.
     for (var g = 0; g < array_length(global.spray_gas); g++) {
         var _p = global.spray_gas[g];

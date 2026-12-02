@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"Pathfinding",
   "parent":{
-    "name":"Gamevidia",
-    "path":"Gamevidia.yyp",
+    "name":"Enemies",
+    "path":"folders/Enemies.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

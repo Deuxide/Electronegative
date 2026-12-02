@@ -96,8 +96,8 @@ function path_find(_sx, _sy, _gx, _gy, _profile) {
             if (_closed[# _nx, _ny] == _id) continue;
 
             var _ng  = _cg + path_step_cost(_grid[# _nx, _ny], _profile);
-            var _old = PATH_NO_COST;
-            if (_stamp[# _nx, _ny] == _id) _old = _g[# _nx, _ny];
+			var _old = PATH_NO_COST;
+			if (_stamp[# _nx, _ny] == _id) _old = _g[# _nx, _ny];
             if (_ng < _old) {
                 _stamp[# _nx, _ny] = _id;
                 _g[# _nx, _ny] = _ng;
