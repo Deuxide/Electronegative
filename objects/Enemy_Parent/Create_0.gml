@@ -4,6 +4,8 @@
 spd = 1.2;               // base path speed, px per step (scaled by personality)
 hp = 10;                 // enemies die at 0 hp (effects do the damage)
 status = [];             // active effects, see Status.gml
+flash_timer = 0;        // frames of white flash left, set when hp drops
+hp_flash_ref = hp;       // hp at the last flash, so the flash waits for a real drop
 depth = 9;               // just under the player (10)
 sprite_idle = noone;     // no sprite yet: Draw uses a placeholder circle
 

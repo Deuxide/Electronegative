@@ -5,6 +5,13 @@ if (hp <= 0) {
     exit;
 }
 
+// Flash white when hp has dropped by at least 0.5 since the last flash.
+// The threshold stops small damage-over-time ticks from flashing every frame.
+if (hp <= hp_flash_ref - 0.5) {
+    flash_timer = 6;         // frames
+    hp_flash_ref = hp;
+}
+
 // ---- Sense: chase while the nearest player is in aggro range ----
 var _p = instance_nearest(x, y, Player_Parent);
 var _sees = (_p != noone) && (point_distance(x, y, _p.x, _p.y) <= path_profile.aggro_range)
