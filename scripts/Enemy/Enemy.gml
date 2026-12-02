@@ -59,6 +59,34 @@ function enemy_box_open(_x, _y, _spr) {
         && path_tile_open(_grid, _l, _b) && path_tile_open(_grid, _r, _b);
 }
 
+// Per-enemy personality, rolled once in Create. Makes each enemy move a little differently.
+//   speed_mult   : its own base speed (0.85-1.15 of spd)
+//   wobble_*     : speed rises and falls over time while it moves
+//   aim_jitter   : how far off the player it aims when chasing (px)
+//   idle_mult    : how long it lingers between wanders
+function enemy_roll_personality() {
+    return {
+        speed_mult:   random_range(0.85, 1.15),
+        wobble_amp:   random_range(0, 0.25),
+        wobble_rate:  random_range(0.0005, 0.0015),   // radians per ms, roughly 4-12 s per wave
+        wobble_phase: random(2 * pi),
+        aim_jitter:   random_range(6, 20),
+        idle_mult:    random_range(0.6, 1.5)
+    };
+}
+
+// Random offset (px) added to the chase target. Re-rolled at each repath.
+function enemy_aim_offset(_pers) {
+    var _a = random(360);
+    var _r = random(_pers.aim_jitter);
+    return { x: lengthdir_x(_r, _a), y: lengthdir_y(_r, _a) };
+}
+
+// Frames to linger before the next wander, scaled by this enemy's personality.
+function enemy_idle_frames(_profile, _pers) {
+    return floor(random_range(_profile.wait_min, _profile.wait_max) * _pers.idle_mult);
+}
+
 // Places _count instances of _obj on random floor tiles, away from the player start.
 function enemy_spawn_on_floor(_obj, _count) {
     var _made = [];
