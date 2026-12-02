@@ -32,3 +32,8 @@ image_speed = _sprmult
 
 if _spdx > 0 { image_xscale = 1 }
 if _spdx < 0 { image_xscale = -1 }
+
+
+
+vel_x = x - xprevious;
+vel_y = y - yprevious;

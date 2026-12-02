@@ -8,43 +8,48 @@ global.gaseous_elements = [
     // traits/stats on a scale from 1 to 20, negative also works
     // TRAITS ARE STACKABLE LET'S GOOO
 
-    ["H", "Hydrogen", 1, 2.1, 2, [
-        ["Flammable", 4],
-        ["Acidic", 8],
-        ["Corrosive", 1]
-    ], #FFFFFF, 0.80 ],
+	["H", "Hydrogen", 1, 2.1, 2, [
+	    ["Flammable", 4],
+	    ["Acidic", 8],
+	    ["Corrosive", 1]
+	], #FFFFFF, 0.80 ],
 
-    ["C", "Carbon", 4, 2.5, 1, [ // backbone of molecules
-		["Flammable", -2]
-    ], #909090, 1.30 ],
+	["C", "Carbon", 4, 2.5, 1, [
+	    ["Flammable", -2]
+	], #909090, 1.30 ],
 
-    ["O", "Oxygen", 2, 3.5, 3, [
-        ["Flammable", 2],
-        ["Corrosive", 2]
-    ], #FF0D0D, 1.12 ],
+	["N", "Nitrogen", 3, 3.0, 2, [
+	    ["Reactive", -8],
+		["Flammable", -4]
+	], #3050F8, 1.13 ],
 
-	["F", "Fluorine", 1, 4.0, 7, [
+	["O", "Oxygen", 2, 3.5, 3, [
+	    ["Flammable", 2],
+	    ["Corrosive", 2]
+	], #FF0D0D, 1.12 ],
+
+	["F", "Fluorine", 1, 4.0, 8, [
 	    ["Reactive", 16],
 	    ["Corrosive", 5]
 	], #90E050, 1.07 ],
 
-    ["P", "Phosphorus", 3, 2.1, 4, [
-        ["Fluorescence", 15]
-    ], #FF8000, 1.39 ],
+	["P", "Phosphorus", 3, 2.1, 5, [
+	    ["Fluorescence", 15]
+	], #FF8000, 1.39 ],
 
 	["S", "Sulfur", 2, 2.5, 5, [
 	    ["Flammable", 7],
 	    ["Toxic", 6]
 	], #FFFF30, 1.39 ],
 
-    ["Cl", "Chlorine", 1, 3.0, 4, [
-        ["Disinfectant", 7]
-    ], #00FF00, 1.34 ],
+	["Cl", "Chlorine", 1, 3.0, 4, [
+	    ["Disinfectant", 7]
+	], #00FF00, 1.34 ],
 
-    ["Br", "Bromine", 1, 2.8, 6, [
-        ["Flammable", -3],
-        ["Corrosive", 4]
-    ], #B22222, 1.44 ]
+	["Br", "Bromine", 1, 2.8, 7, [
+	    ["Flammable", -3],
+	    ["Corrosive", 4]
+	], #B22222, 1.44 ]
 ];
 
 

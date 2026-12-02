@@ -1,11 +1,20 @@
+// Generic weapon base. Used by every weapon, not only sprayers.
+// Holds input, cooldown and aim. What a shot does is in on_fire (set by children).
 
-depth = -10
-
-ammo = 0
-reloadspd = 0;
-pressure = 0;
-
-trigger = 0
-reload = 0
+depth = 1
 
 master = noone;
+
+// Input
+fire_button = mb_left;     // mouse button that fires
+fire_hold = true;          // true: fires while held, false: fires on press
+
+// Timing (frames)
+cooldown = 0;              // frames between shots
+cooldown_timer = 0;
+
+// Shot behaviour: set by child weapons, e.g. function() { ... }
+on_fire = undefined;
+
+// Reserved for bullet weapons later
+ammo = 0;

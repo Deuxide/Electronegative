@@ -16,3 +16,8 @@ sprite_idle = noone;
 sprite_walk = noone;
 
 depth = 10
+
+
+
+vel_x = 0;
+vel_y = 0;

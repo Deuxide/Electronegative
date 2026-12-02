@@ -586,7 +586,17 @@ function composition_add(_composition, _name, _state) {
     return true;
 }
 	
-	
+
+
+#macro PHASE_SOLID_MAX_K  260    // below this: solid
+#macro PHASE_GAS_MIN_K    350    // at or above this: gas, in between: liquid
+
+function composition_phase(_temperature_k) {
+    if (_temperature_k < PHASE_SOLID_MAX_K) return "solid";
+    if (_temperature_k >= PHASE_GAS_MIN_K) return "gas";
+    return "liquid";
+}
+
 
 
 function composition_layout(_composition, _spacing) {
