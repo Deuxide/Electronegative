@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"Pathfinding",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"Pathfinding",
+  "parent":{
+    "name":"Enemies",
+    "path":"folders/Enemies.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
