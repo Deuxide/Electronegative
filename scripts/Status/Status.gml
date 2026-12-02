@@ -4,6 +4,8 @@
 //
 // Effect ids:
 //   dot      : damage over time   (strength = damage per second, from status_dot_rate)
+//   burn     : orange glow        (strength = Flammable points, no damage of its own)
+//   corrode  : weakens armor and attack (strength = Corrosive + Acidic points, up to 60%)
 //   slow     : move speed down    (strength = fraction, up to STATUS_SLOW_MAX)
 //   dazzle   : cannot chase       (strength unused, just needs to be on)
 //
@@ -20,9 +22,9 @@
 #macro STATUS_GAS_MARGIN   2     // extra frames a gas effect lasts past one contact check
 #macro STATUS_SLOW_MAX     0.8   // a slow can never stop an enemy completely
 #macro STATUS_SEC          60    // frames per second, to turn damage per second into damage per frame
-#macro STATUS_DOT_MIN        0.5   // damage per second at the lowest damage-trait total
-#macro STATUS_DOT_MAX        5     // damage per second cap
-#macro STATUS_DOT_PER_POINT  0.15  // extra damage per second for each damage-trait point
+#macro STATUS_DOT_MIN        5     // damage per second at the lowest damage-trait total
+#macro STATUS_DOT_MAX        20    // damage per second cap (10 damage per 0.5 s)
+#macro STATUS_DOT_PER_POINT  0.25  // extra damage per second for each damage-trait point
 
 // True for effects that deal damage over time.
 function status_is_dot(_id) {
@@ -140,4 +142,29 @@ function status_gas_contact(_enemy, _profile) {
     }
 
     status_cleanse(_enemy, _profile.cleanse);
+}
+
+// How far corrode has weakened this enemy: 0 = not at all, capped at 0.6 (60%).
+// Strength is the corrode points, so each point is 2% weaker.
+function status_corrode_penalty(_enemy) {
+    if (!instance_exists(_enemy)) return 0;
+
+    var _p = 0;
+    var _list = _enemy.status;
+    for (var i = 0; i < array_length(_list); i++) {
+        var _e = _list[i];
+        if (_e.id == "corrode" && status_entry_active(_e)) {
+            _p = max(_p, _e.strength);
+        }
+    }
+    return clamp(_p * 0.02, 0, 0.6);
+}
+
+// Armor and attack after corrode. Never negative, never below 40% of base.
+function enemy_armor_now(_enemy) {
+    return _enemy.armor * (1 - status_corrode_penalty(_enemy));
+}
+
+function enemy_attack_now(_enemy) {
+    return _enemy.attack * (1 - status_corrode_penalty(_enemy));
 }

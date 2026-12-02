@@ -5,9 +5,9 @@ if (hp <= 0) {
     exit;
 }
 
-// Flash white when hp has dropped by at least 0.5 since the last flash.
-// The threshold stops small damage-over-time ticks from flashing every frame.
-if (hp <= hp_flash_ref - 0.5) {
+// Flash white when hp has dropped by at least 2 since the last flash.
+// Damage runs at 5-20 per second, so a higher threshold keeps burning enemies pulsing instead of flashing nonstop.
+if (hp <= hp_flash_ref - 2) {
     flash_timer = 6;         // frames
     hp_flash_ref = hp;
 }
