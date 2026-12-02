@@ -9,6 +9,8 @@
 #macro ENEMY_START_X      720     // player start in Main_Menu (Player_1)
 #macro ENEMY_START_Y      400
 #macro ENEMY_DEBUG_PATHS  false   // draw planned paths and aggro range
+#macro ENEMY_SEP_RADIUS  14      // px: enemies closer than this push each other apart
+#macro ENEMY_SEP_PUSH    0.6     // max px per frame a separation push can move an enemy
 
 // Default traits. Children override fields in their own Create.
 function enemy_default_profile() {

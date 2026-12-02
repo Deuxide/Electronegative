@@ -56,3 +56,28 @@ if (path_speed > 0) {
     var _wave = sin(current_time * personality.wobble_rate + personality.wobble_phase);
     path_speed = max(0.2, _spd_now * (1 + personality.wobble_amp * _wave));
 }
+
+// ---- Separation: push away from nearby enemies so they form a crowd, not one blob ----
+_push_x = 0;
+_push_y = 0;
+with (Enemy_Parent) {
+    if (id != other.id) {
+        var _d = point_distance(x, y, other.x, other.y);
+        if (_d < ENEMY_SEP_RADIUS && _d > 0.01) {
+            // Closer neighbours push harder
+            var _k = (ENEMY_SEP_RADIUS - _d) / ENEMY_SEP_RADIUS;
+            other._push_x += (other.x - x) / _d * _k;
+            other._push_y += (other.y - y) / _d * _k;
+        }
+    }
+}
+
+var _plen = point_distance(0, 0, _push_x, _push_y);
+if (_plen > 0) {
+    var _step = min(_plen, ENEMY_SEP_PUSH);
+    var _nx = x + _push_x / _plen * _step;
+    var _ny = y + _push_y / _plen * _step;
+    // Only move where the box still fits on the floor (no pushing into walls)
+    if (enemy_box_open(_nx, y, sprite_index)) x = _nx;
+    if (enemy_box_open(x, _ny, sprite_index)) y = _ny;
+}
