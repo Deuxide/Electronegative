@@ -168,19 +168,29 @@ function spray_noisy_color(_c) {
 // ---------------------------------------------------------------------
 // Turns the summed element traits into effects. Negative trait values count as 0 for now.
 // Each effect: id, strength, frames (droplet hit length), linger (gas, after leaving).
+// All damage traits (Flammable, Corrosive, Acidic, Toxic) add up into one "dot" effect.
 function spray_effects_from_traits(_t) {
     var _flam = max(0, spray_trait(_t, "Flammable"));
-    var _corr = max(0, spray_trait(_t, "Corrosive") + spray_trait(_t, "Acidic"));
+    var _corr = max(0, spray_trait(_t, "Corrosive"));
+    var _acid = max(0, spray_trait(_t, "Acidic"));
     var _tox  = max(0, spray_trait(_t, "Toxic"));
     var _rea  = max(0, spray_trait(_t, "Reactive"));
     var _fluo = max(0, spray_trait(_t, "Fluorescence"));
 
     var _fx = [];
-    if (_flam > 0) array_push(_fx, { id: "burn",    strength: _flam * 0.1,                    frames: 60, linger: 0 });
-    if (_corr > 0) array_push(_fx, { id: "corrode", strength: _corr * 0.1,                    frames: 60, linger: 0 });
-    if (_tox  > 0) array_push(_fx, { id: "poison",  strength: _tox * 0.08,                    frames: 60, linger: 180 });
-    if (_rea  > 0) array_push(_fx, { id: "slow",    strength: min(_rea * 0.03, STATUS_SLOW_MAX), frames: 60, linger: 0 });
-    if (_fluo > 0) array_push(_fx, { id: "dazzle",  strength: 1,                               frames: 60, linger: 0 });
+
+    var _dmg_points = _flam + _corr + _acid + _tox;
+    if (_dmg_points > 0) {
+        array_push(_fx, {
+            id: "dot",
+            strength: status_dot_rate(_dmg_points),
+            frames: 60,
+            linger: (_tox > 0) ? 180 : 0      // Toxic makes the damage linger after gas
+        });
+    }
+
+    if (_rea  > 0) array_push(_fx, { id: "slow",   strength: min(_rea * 0.03, STATUS_SLOW_MAX), frames: 60, linger: 0 });
+    if (_fluo > 0) array_push(_fx, { id: "dazzle", strength: 1,                                 frames: 60, linger: 0 });
     return _fx;
 }
 
@@ -201,8 +211,8 @@ function spray_profile_from_composition(_composition, _temperature_k) {
     var _reactive   = spray_trait(_t, "Reactive");
     var _toxic      = spray_trait(_t, "Toxic");
 
-    // Disinfectant removes these effects from whatever it touches
-    var _cleanse = (spray_trait(_t, "Disinfectant") > 0) ? ["corrode", "poison"] : [];
+    // Disinfectant removes the damage-over-time effect from whatever it touches
+    var _cleanse = (spray_trait(_t, "Disinfectant") > 0) ? ["dot"] : [];
 
     return {
         mode:        _mode,                                              // "gas" | "liquid" | "solid"

@@ -3,9 +3,7 @@
 // They apply effects, and the effects do the damage or the slowing.
 //
 // Effect ids:
-//   burn     : damage over time   (strength = damage per second)
-//   corrode  : damage over time   (strength = damage per second)
-//   poison   : damage over time   (strength = damage per second)
+//   dot      : damage over time   (strength = damage per second, from status_dot_rate)
 //   slow     : move speed down    (strength = fraction, up to STATUS_SLOW_MAX)
 //   dazzle   : cannot chase       (strength unused, just needs to be on)
 //
@@ -22,10 +20,19 @@
 #macro STATUS_GAS_MARGIN   2     // extra frames a gas effect lasts past one contact check
 #macro STATUS_SLOW_MAX     0.8   // a slow can never stop an enemy completely
 #macro STATUS_SEC          60    // frames per second, to turn damage per second into damage per frame
+#macro STATUS_DOT_MIN        0.5   // damage per second at the lowest damage-trait total
+#macro STATUS_DOT_MAX        5     // damage per second cap
+#macro STATUS_DOT_PER_POINT  0.15  // extra damage per second for each damage-trait point
 
 // True for effects that deal damage over time.
 function status_is_dot(_id) {
-    return _id == "burn" || _id == "corrode" || _id == "poison";
+    return _id == "dot";
+}
+
+// Damage per second from the combined damage-trait points
+// (Flammable + Corrosive + Acidic + Toxic). More points, faster damage, up to the cap.
+function status_dot_rate(_points) {
+    return clamp(STATUS_DOT_MIN + STATUS_DOT_PER_POINT * _points, STATUS_DOT_MIN, STATUS_DOT_MAX);
 }
 
 // True while an effect entry is doing anything (on, or lingering).
