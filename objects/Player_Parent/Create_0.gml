@@ -15,7 +15,7 @@ sprint = 0
 sprite_idle = noone;
 sprite_walk = noone;
 
-depth = 10
+depth = 2
 
 
 

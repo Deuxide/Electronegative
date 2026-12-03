@@ -32,7 +32,10 @@
   "resourceType":"GMObject",
   "resourceVersion":"2.0",
   "solid":false,
-  "spriteId":null,
+  "spriteId":{
+    "name":"s_Enemy_idle",
+    "path":"sprites/s_Enemy_idle/s_Enemy_idle.yy",
+  },
   "spriteMaskId":null,
   "visible":true,
 }

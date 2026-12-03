@@ -1,7 +1,7 @@
 // Enemy base. Planning and movement use the mp_grid through the path resource.
 // Children change traits in their own Create (after event_inherited()).
 
-spd = 1.2;               // base path speed, px per step (scaled by personality)
+spd = 1.1;               // base path speed, px per step (scaled by personality)
 hp = 10;                 // enemies die at 0 hp (effects do the damage)
 status = [];             // active effects, see Status.gml
 armor = 0;              // base armor, weakened by corrode (nothing takes armor-reduced hits yet)

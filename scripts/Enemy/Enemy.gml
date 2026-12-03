@@ -4,7 +4,7 @@
 // =====================================================================
 
 #macro ENEMY_HALF         3       // half-size of the enemy box, px, used only for spawning
-#macro ENEMY_SPAWN_COUNT  6       // enemies placed per floor
+#macro ENEMY_SPAWN_COUNT  32      // enemies placed per floor
 #macro ENEMY_SPAWN_CLEAR  96      // min px from the player start to a spawn point
 #macro ENEMY_START_X      720     // player start in Main_Menu (Player_1)
 #macro ENEMY_START_Y      400

@@ -5,8 +5,8 @@
 
 // ---- Grid / map ----
 #macro BSP_TILE            8
-#macro BSP_MAP_W           384         // 1536 / 8 | 384 | 192
-#macro BSP_MAP_H           216         // 864 / 8  | 216 | 108
+#macro BSP_MAP_W           room_width / 8         // 1536 / 8 | 384 | 192
+#macro BSP_MAP_H           room_height / 8         // 864 / 8  | 216 | 108
 
 // ---- Tile types ----
 #macro BSP_VOID            0
