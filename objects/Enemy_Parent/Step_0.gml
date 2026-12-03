@@ -1,3 +1,9 @@
+// TEMP DEBUG: remove after
+if (id == instance_find(Enemy_Parent, 0) && current_time % 1000 < 20) {
+    show_debug_message("state=" + state + " wait=" + string(wait_timer) + " path_speed=" + string(path_speed) + " pos=" + string(x) + "," + string(y) + " home=" + string(home_x) + "," + string(home_y));
+}
+
+
 // ---- Effects: damage over time, timers, death ----
 status_update(id);
 if (hp <= 0) {
@@ -12,18 +18,21 @@ if (hp <= hp_flash_ref - 2) {
     hp_flash_ref = hp;
 }
 
-// ---- Burning: run around, away from gas when possible. Overrides chasing. ----
+// ---- Erratic walking: burning or dazzled enemies run around, away from gas when possible.
+// Burning runs at BURN_SPEED. Dazzled walks at normal speed. Both override chasing.
 var _burning = status_has(id, "burn");
-if (_burning && state != "burn") {
+var _erratic = _burning || status_has(id, "dazzle");
+if (_erratic && state != "burn") {
     state = "burn";
     path_end();
     burn_timer = 0;          // pick a run right away
 }
-if (!_burning && state == "burn") {
+if (!_erratic && state == "burn") {
     state = "idle";
     path_end();
     wait_timer = 0;
 }
+
 
 // ---- Sense: chase while the nearest player is in aggro range ----
 var _p = instance_nearest(x, y, Player_Parent);
@@ -42,7 +51,7 @@ if (!_sees && state == "chase") {
 }
 
 // This enemy's own base speed
-var _spd_now = (state == "burn") ? BURN_SPEED : spd * personality.speed_mult * status_slow_mult(id);   // burning: fixed speed
+var _spd_now = _burning ? BURN_SPEED : spd * personality.speed_mult * status_slow_mult(id);   // burning: fixed speed
 
 // ---- Think and move ----
 if (state == "burn") {
@@ -52,7 +61,8 @@ if (state == "burn") {
     burn_moving = _moving;
     burn_timer--;
     if (_run_ended || burn_timer <= 0) {
-        burn_timer = enemy_pick_run(path, x, y, _spd_now, path_profile.allow_diagonal) ? BURN_REPICK_FRAMES : 10;
+        var _seek = _burning ? BURN_SEEK_CHANCE : DAZZLE_SEEK_CHANCE;
+        burn_timer = enemy_pick_run(path, x, y, _spd_now, path_profile.allow_diagonal, _seek, _p) ? BURN_REPICK_FRAMES : 10;
     }
 } else if (state == "chase") {
     path_timer--;

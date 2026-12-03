@@ -56,7 +56,6 @@
     {"id":{"name":"Composition","path":"scripts/Composition/Composition.yy",},},
     {"id":{"name":"Enemy","path":"scripts/Enemy/Enemy.yy",},},
     {"id":{"name":"Pathfinding","path":"scripts/Pathfinding/Pathfinding.yy",},},
-    {"id":{"name":"Status","path":"scripts/Status/Status.yy",},},
     {"id":{"name":"Spray","path":"scripts/Spray/Spray.yy",},},
     {"id":{"name":"Status","path":"scripts/Status/Status.yy",},},
     {"id":{"name":"Store","path":"scripts/Store/Store.yy",},},

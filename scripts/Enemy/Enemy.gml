@@ -4,17 +4,20 @@
 // =====================================================================
 
 #macro ENEMY_HALF         3       // half-size of the enemy box, px, used only for spawning
-#macro ENEMY_SPAWN_COUNT  32      // enemies placed per floor
+#macro ENEMY_SPAWN_COUNT  1      // enemies placed per floor
 #macro ENEMY_SPAWN_CLEAR  96      // min px from the player start to a spawn point
 #macro ENEMY_START_X      720     // player start in Main_Menu (Player_1)
 #macro ENEMY_START_Y      400
-#macro ENEMY_DEBUG_PATHS  false   // draw planned paths and aggro range
-#macro ENEMY_SEP_RADIUS  14      // px: enemies closer than this push each other apart
+#macro ENEMY_DEBUG_PATHS  true   // draw planned paths and aggro range
+#macro ENEMY_SEP_RADIUS  16      // px: enemies closer than this push each other apart
 #macro ENEMY_SEP_PUSH    0.6     // max px per frame a separation push can move an enemy
-#macro BURN_SPEED         1.75    // px per step while burning (fixed, ignores personality and slow)
-#macro BURN_RUN_DIST      96      // px: longest single run while burning
+#macro BURN_SPEED         1.5    // px per step while burning (fixed, ignores personality and slow)
+#macro BURN_RUN_DIST      128      // px: longest single run while burning
 #macro BURN_REPICK_FRAMES 30     // frames before a burning enemy picks a new run target anyway
 #macro GAS_FLEE_RANGE    120     // px: gas closer than this makes an enemy run away from it
+#macro BURN_SEEK_CHANCE    0.15   // chance a burning enemy's next run heads for the player, through the gas
+#macro DAZZLE_SEEK_CHANCE  0.35   // same for a dazzled enemy (higher, so dazzled ones still get through)
+
 
 // Default traits. Children override fields in their own Create.
 function enemy_default_profile() {
@@ -148,9 +151,14 @@ function enemy_gas_flee_dir(_x, _y, _range) {
     return point_direction(0, 0, _ax, _ay);
 }
 
-// Picks a random run target (away from gas if possible) and starts walking there.
+// Picks a run target and starts walking there. Usually away from gas. Sometimes straight at the player.
 // Returns true if a route was found.
-function enemy_pick_run(_path_id, _x, _y, _spd, _diag) {
+function enemy_pick_run(_path_id, _x, _y, _spd, _diag, _seek_chance = 0, _target = noone) {
+    // Sometimes the run goes straight at the player, through the gas
+    if (_target != noone && random(1) < _seek_chance) {
+        if (enemy_path_to(_path_id, _x, _y, _target.x, _target.y, _spd, _diag)) return true;
+    }
+
     var _flee = enemy_gas_flee_dir(_x, _y, GAS_FLEE_RANGE);
 
     for (var _try = 0; _try < 8; _try++) {

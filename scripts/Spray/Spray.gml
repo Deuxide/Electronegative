@@ -39,6 +39,7 @@
 #macro FLAM_IGNITE_BASE_K    750    // a Flammable composition ignites at this temperature (K)
 #macro FLAM_IGNITE_PER_POINT 10     // each Flammable point lowers the ignition temperature by this many K
 #macro FLAM_IGNITE_MIN_K     300    // ignition temperature never goes below this
+#macro GAS_BURN_LIFE_MULT    0.15   // gas life multiplier when Flammable is lit (ignition temp reached)
 
 // Temperature (K) at which a Flammable total of _flam_points starts to burn.
 function flam_ignition_k(_flam_points) {
@@ -234,6 +235,16 @@ function spray_profile_from_composition(_composition, _temperature_k) {
         }
     }
 
+	// Lit Flammable: the gas burns off fast
+    var _flam_raw = max(0, spray_trait(_t, "Flammable"));
+    var _lit = (_flam_raw > 0 && _temperature_k >= flam_ignition_k(_flam_raw));
+    var _gas_life = clamp(180 + 20 * _toxic, 60, 900);
+	var _gas_radius = clamp(16 + 2 * _toxic, 8, 120);
+    if (_lit) {
+		_gas_life = max(10, _gas_life * GAS_BURN_LIFE_MULT);
+		_gas_radius = max(32, _gas_radius * GAS_BURN_LIFE_MULT * 4)
+	}
+
     return {
         mode:        _mode,                                              // "gas" | "liquid" | "solid"
         color:       spray_color_for(_composition),
@@ -244,8 +255,8 @@ function spray_profile_from_composition(_composition, _temperature_k) {
         pierce:      max(0, _pierce),
         effects:     _fx,                                                // see Status.gml
         cleanse:     _cleanse,
-        gas_radius:  clamp(16 + 2 * _toxic, 8, 120),                     // gas: final size, px
-        gas_life:    clamp(180 + 20 * _toxic, 60, 900)                   // gas: lifetime, frames
+        gas_radius:  _gas_radius,              // gas: final size, px
+        gas_life:    _gas_life
     };
 }
 

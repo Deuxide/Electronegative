@@ -20,7 +20,7 @@
 
 #macro STATUS_GAS_CONTACT  6     // frames between gas contact checks
 #macro STATUS_GAS_MARGIN   2     // extra frames a gas effect lasts past one contact check
-#macro STATUS_SLOW_MAX     0.8   // a slow can never stop an enemy completely
+#macro STATUS_SLOW_MAX     0.3   // a slow can never stop an enemy completely
 #macro STATUS_SEC          60    // frames per second, to turn damage per second into damage per frame
 #macro STATUS_DOT_MIN        5     // damage per second at the lowest damage-trait total
 #macro STATUS_DOT_MAX        20    // damage per second cap (10 damage per 0.5 s)
