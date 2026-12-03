@@ -1,9 +1,3 @@
-// TEMP DEBUG: remove after
-if (id == instance_find(Enemy_Parent, 0) && current_time % 1000 < 20) {
-    show_debug_message("state=" + state + " wait=" + string(wait_timer) + " path_speed=" + string(path_speed) + " pos=" + string(x) + "," + string(y) + " home=" + string(home_x) + "," + string(home_y));
-}
-
-
 // ---- Effects: damage over time, timers, death ----
 status_update(id);
 if (hp <= 0) {
@@ -56,7 +50,7 @@ var _spd_now = _burning ? BURN_SPEED : spd * personality.speed_mult * status_slo
 // ---- Think and move ----
 if (state == "burn") {
     // A run ends when the path reaches its target. Pick the next run then, or when the timer runs out.
-    var _moving = path_speed > 0;
+    var _moving = path_speed > 0 && path_position < 1;
     var _run_ended = burn_moving && !_moving;
     burn_moving = _moving;
     burn_timer--;
@@ -79,10 +73,15 @@ if (state == "burn") {
         }
     }
 } else {
-    // path_speed drops to 0 when a wander path reaches its end
-    if (state == "wander" && path_speed == 0) {
-        state = "idle";
-        wait_timer = enemy_idle_frames(path_profile, personality);
+    // A wander ends when its path finishes (path_position 1 or speed 0), or after a time limit
+    if (state == "wander") {
+        wander_frames++;
+        var _done = (path_speed == 0) || (path_position >= 1) || (wander_frames > WANDER_MAX_FRAMES);
+        if (_done) {
+            path_end();
+            state = "idle";
+            wait_timer = enemy_idle_frames(path_profile, personality);
+        }
     }
     if (state == "idle") {
         wait_timer--;
@@ -90,6 +89,7 @@ if (state == "burn") {
             var _ok = enemy_pick_wander(path, x, y, enemy_tile_x(home_x), enemy_tile_y(home_y), _spd_now, path_profile);
             if (_ok) {
                 state = "wander";
+                wander_frames = 0;
             } else {
                 wait_timer = path_profile.wait_min;
             }

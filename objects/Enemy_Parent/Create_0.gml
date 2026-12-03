@@ -22,3 +22,5 @@ home_x = x;
 home_y = y;
 burn_timer = 0;          // frames until a burning enemy picks its next run
 burn_moving = false;     // was a burn run still moving last frame (to spot a finished run)
+
+wander_frames = 0;       // frames since the current wander started

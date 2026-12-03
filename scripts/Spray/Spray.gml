@@ -200,8 +200,8 @@ function spray_effects_from_traits(_t, _temperature_k) {
             linger: (_tox > 0) ? 180 : 0      // Toxic makes the damage linger after gas
         });
     }
-
-    if (_flam > 0) array_push(_fx, { id: "burn",    strength: _flam, frames: 60, linger: 0 });
+	
+    if (_flam > 0) array_push(_fx, { id: "burn", strength: _flam, frames: _flam * STATUS_SEC, linger: _flam * STATUS_SEC });
     if (_corr > 0) array_push(_fx, { id: "corrode", strength: _corr, frames: 60, linger: 0 });
     if (_rea  > 0) array_push(_fx, { id: "slow",    strength: min(_rea * 0.03, STATUS_SLOW_MAX), frames: 60, linger: 0 });
     if (_fluo > 0) array_push(_fx, { id: "dazzle",  strength: 1,                               frames: 60, linger: 0 });
@@ -249,7 +249,7 @@ function spray_profile_from_composition(_composition, _temperature_k) {
         mode:        _mode,                                              // "gas" | "liquid" | "solid"
         color:       spray_color_for(_composition),
         speed:       6,                                                  // px per frame, fixed
-        range:       clamp(120 - 2 * _reactive, 40, 400),                 // px, higher Reactive = shorter
+        range:       clamp(120 - (2 * _reactive), 40, 400),                 // px, higher Reactive = shorter
         spread:      clamp( _bonds, 5, 60),                       // half cone, degrees
         droplets:    clamp(1 + floor(_nodes / 2), 1, 8),                 // per burst
         pierce:      max(0, _pierce),

@@ -4,11 +4,11 @@
 // =====================================================================
 
 #macro ENEMY_HALF         3       // half-size of the enemy box, px, used only for spawning
-#macro ENEMY_SPAWN_COUNT  1      // enemies placed per floor
+#macro ENEMY_SPAWN_COUNT  64      // enemies placed per floor
 #macro ENEMY_SPAWN_CLEAR  96      // min px from the player start to a spawn point
 #macro ENEMY_START_X      720     // player start in Main_Menu (Player_1)
 #macro ENEMY_START_Y      400
-#macro ENEMY_DEBUG_PATHS  true   // draw planned paths and aggro range
+#macro ENEMY_DEBUG_PATHS  false   // draw planned paths and aggro range
 #macro ENEMY_SEP_RADIUS  16      // px: enemies closer than this push each other apart
 #macro ENEMY_SEP_PUSH    0.6     // max px per frame a separation push can move an enemy
 #macro BURN_SPEED         1.5    // px per step while burning (fixed, ignores personality and slow)
@@ -17,16 +17,16 @@
 #macro GAS_FLEE_RANGE    120     // px: gas closer than this makes an enemy run away from it
 #macro BURN_SEEK_CHANCE    0.15   // chance a burning enemy's next run heads for the player, through the gas
 #macro DAZZLE_SEEK_CHANCE  0.35   // same for a dazzled enemy (higher, so dazzled ones still get through)
-
+#macro WANDER_MAX_FRAMES  600    // frames before a wander is ended anyway (about 10 s)
 
 // Default traits. Children override fields in their own Create.
 function enemy_default_profile() {
     return {
         repath_frames: 20,       // frames between chase repaths
         aggro_range: 120,        // px: start chasing when the player is this close
-        wander_radius: 6,        // tiles around home used for wandering
-        wait_min: 30,            // frames idle between wanders
-        wait_max: 120,
+        wander_radius: 12,        // tiles around home used for wandering
+        wait_min: 1,            // frames idle between wanders
+        wait_max: 30,
         allow_diagonal: true     // diagonal moves on the navigation grid
     };
 }

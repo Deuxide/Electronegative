@@ -37,6 +37,9 @@ if (sprite_index != noone) {
 if (ENEMY_DEBUG_PATHS) {
     draw_set_colour(c_aqua);
     draw_path(path, x, y, true);
-    draw_set_colour(c_white);
+    draw_set_colour(c_red);
+	draw_set_alpha(0.5)
     draw_circle(x, y, path_profile.aggro_range, true);
+	draw_set_alpha(1)
+	draw_set_colour(c_white)
 }
