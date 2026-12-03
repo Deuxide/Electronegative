@@ -19,6 +19,12 @@
 #macro DAZZLE_SEEK_CHANCE  0.35   // same for a dazzled enemy (higher, so dazzled ones still get through)
 #macro WANDER_MAX_FRAMES  600    // frames before a wander is ended anyway (about 10 s)
 
+#macro DMG_POP_FRAMES    15    // frames between damage numbers (damage is grouped into one number)
+#macro DMG_POP_LIFE      45    // frames a damage number lasts before it fades out
+#macro DMG_POP_RISE      24    // px a damage number floats up over its life
+#macro DMG_POP_OFF_X     10    // px right of the enemy's centre where the number starts
+#macro DMG_POP_OFF_Y     14    // px above the enemy's centre where the number starts
+
 // Default traits. Children override fields in their own Create.
 function enemy_default_profile() {
     return {

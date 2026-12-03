@@ -1,5 +1,20 @@
 // ---- Effects: damage over time, timers, death ----
+var _hp_before = hp;
 status_update(id);
+
+// ---- Damage numbers: collect damage, show it as a number every few frames ----
+dmg_acc += _hp_before - hp;
+dmg_timer++;
+if (dmg_timer >= DMG_POP_FRAMES && dmg_acc >= 1) {
+    array_push(dmg_pops, { val: floor(dmg_acc), age: 0 });
+    dmg_acc -= floor(dmg_acc);
+    dmg_timer = 0;
+}
+for (var i = array_length(dmg_pops) - 1; i >= 0; i--) {
+    dmg_pops[i].age++;
+    if (dmg_pops[i].age >= DMG_POP_LIFE) array_delete(dmg_pops, i, 1);
+}
+
 if (hp <= 0) {
     instance_destroy();
     exit;

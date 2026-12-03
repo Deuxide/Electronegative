@@ -2,7 +2,7 @@
 // Children change traits in their own Create (after event_inherited()).
 
 spd = 1;               // base path speed, px per step (scaled by personality)
-hp = 10;                 // enemies die at 0 hp (effects do the damage)
+hp = 50;                 // enemies die at 0 hp (effects do the damage)
 status = [];             // active effects, see Status.gml
 armor = 0;              // base armor, weakened by corrode (nothing takes armor-reduced hits yet)
 attack = 1;             // base attack multiplier, weakened by corrode (enemies can't attack yet)
@@ -24,3 +24,7 @@ burn_timer = 0;          // frames until a burning enemy picks its next run
 burn_moving = false;     // was a burn run still moving last frame (to spot a finished run)
 
 wander_frames = 0;       // frames since the current wander started
+
+dmg_acc = 0;             // damage taken but not yet shown as a number
+dmg_timer = 0;           // frames since the last damage number
+dmg_pops = [];           // damage numbers on screen: { val, age }
