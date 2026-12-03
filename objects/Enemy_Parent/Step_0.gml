@@ -12,9 +12,22 @@ if (hp <= hp_flash_ref - 2) {
     hp_flash_ref = hp;
 }
 
+// ---- Burning: run around, away from gas when possible. Overrides chasing. ----
+var _burning = status_has(id, "burn");
+if (_burning && state != "burn") {
+    state = "burn";
+    path_end();
+    burn_timer = 0;          // pick a run right away
+}
+if (!_burning && state == "burn") {
+    state = "idle";
+    path_end();
+    wait_timer = 0;
+}
+
 // ---- Sense: chase while the nearest player is in aggro range ----
 var _p = instance_nearest(x, y, Player_Parent);
-var _sees = (_p != noone) && (point_distance(x, y, _p.x, _p.y) <= path_profile.aggro_range)
+var _sees = !_burning && (_p != noone) && (point_distance(x, y, _p.x, _p.y) <= path_profile.aggro_range)
     && !status_has(id, "dazzle");   // dazzled enemies can't chase
 
 if (_sees && state != "chase") {
@@ -29,10 +42,19 @@ if (!_sees && state == "chase") {
 }
 
 // This enemy's own base speed
-var _spd_now = spd * personality.speed_mult * status_slow_mult(id);   // slow effects
+var _spd_now = (state == "burn") ? BURN_SPEED : spd * personality.speed_mult * status_slow_mult(id);   // burning: fixed speed
 
 // ---- Think and move ----
-if (state == "chase") {
+if (state == "burn") {
+    // A run ends when the path reaches its target. Pick the next run then, or when the timer runs out.
+    var _moving = path_speed > 0;
+    var _run_ended = burn_moving && !_moving;
+    burn_moving = _moving;
+    burn_timer--;
+    if (_run_ended || burn_timer <= 0) {
+        burn_timer = enemy_pick_run(path, x, y, _spd_now, path_profile.allow_diagonal) ? BURN_REPICK_FRAMES : 10;
+    }
+} else if (state == "chase") {
     path_timer--;
     if (path_timer <= 0) {
         path_timer = path_profile.repath_frames;

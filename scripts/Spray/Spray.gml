@@ -9,7 +9,7 @@
 // Gas: slow particles that grow, slide along walls, damage what is inside,
 //      and fade out after a while.
 //
-// Hit resolution is stubbed in spray_on_hit() until the enemy system exists.
+// Hits apply effects to enemies (see Status.gml). Sprays never deal damage directly.
 // =====================================================================
 
 #macro SPRAY_MAX_DROPLETS   4000
@@ -22,7 +22,8 @@
 #macro SPRAY_LIQUID_FADE    60      // frames to fade out (1 second at 60 FPS)
 
 #macro SPRAY_LIQUID_SPIN    4       // max spin per frame, degrees
-#macro SPRAY_GAS_SPIN       1       // max spin per frame, 
+#macro SPRAY_GAS_SPIN       1       // max spin per frame, degrees
+
 #macro SPRAY_GAS_ALPHA      0.25    // max opacity of gas
 #macro SPRAY_GAS_FADE       0.3     // fraction of a gas particle's life spent fading out at the end
 #macro SPRAY_GAS_BOB        0.15    // gas size pulse, fraction of its size (0.15 = ±15%)
@@ -34,8 +35,16 @@
 #macro SPRAY_INHERIT        1.0     // fraction of the player's velocity the spray inherits
 
 #macro SPRAY_BATCH_SQUARES  1000    // squares per primitive batch when drawing
-
 #macro GAS_TRAIT_MULT      0.75    // gas compositions: every effect strength is multiplied by this
+#macro FLAM_IGNITE_BASE_K    750    // a Flammable composition ignites at this temperature (K)
+#macro FLAM_IGNITE_PER_POINT 10     // each Flammable point lowers the ignition temperature by this many K
+#macro FLAM_IGNITE_MIN_K     300    // ignition temperature never goes below this
+
+// Temperature (K) at which a Flammable total of _flam_points starts to burn.
+function flam_ignition_k(_flam_points) {
+    return max(FLAM_IGNITE_MIN_K, FLAM_IGNITE_BASE_K - FLAM_IGNITE_PER_POINT * _flam_points);
+}
+
 
 // ---- Setup ----
 // Safe to call many times. Creates the global storage on first use.
@@ -168,12 +177,12 @@ function spray_noisy_color(_c) {
 // ---------------------------------------------------------------------
 // Turns the summed element traits into effects. Negative trait values count as 0 for now.
 // Each effect: id, strength, frames (droplet hit length), linger (gas, after leaving).
-// Turns the summed element traits into effects. Negative trait values count as 0 for now.
-// Each effect: id, strength, frames (droplet hit length), linger (gas, after leaving).
 // Damage traits (Flammable, Corrosive, Acidic, Toxic) add up into one "dot" stream.
 // Each also has its own effect: burn glows, corrode weakens armor and attack.
-function spray_effects_from_traits(_t) {
-    var _flam = max(0, spray_trait(_t, "Flammable"));
+function spray_effects_from_traits(_t, _temperature_k) {
+    // Flammable only works when hot enough. Below the ignition temperature it does nothing.
+    var _flam_raw = max(0, spray_trait(_t, "Flammable"));
+    var _flam = (_flam_raw > 0 && _temperature_k >= flam_ignition_k(_flam_raw)) ? _flam_raw : 0;
     var _corr = max(0, spray_trait(_t, "Corrosive") + spray_trait(_t, "Acidic"));
     var _tox  = max(0, spray_trait(_t, "Toxic"));
     var _rea  = max(0, spray_trait(_t, "Reactive"));
@@ -215,17 +224,16 @@ function spray_profile_from_composition(_composition, _temperature_k) {
     var _reactive   = spray_trait(_t, "Reactive");
     var _toxic      = spray_trait(_t, "Toxic");
 
-    // Disinfectant removes these effects from whatever it touches
     var _cleanse = [];   // Disinfectant does nothing for now
 
     // Gas is weaker overall: every effect strength is scaled down.
-    var _fx = spray_effects_from_traits(_t);
+    var _fx = spray_effects_from_traits(_t, _temperature_k);
     if (_mode == "gas") {
         for (var f = 0; f < array_length(_fx); f++) {
             _fx[f].strength *= GAS_TRAIT_MULT;
         }
     }
-	
+
     return {
         mode:        _mode,                                              // "gas" | "liquid" | "solid"
         color:       spray_color_for(_composition),
@@ -234,7 +242,7 @@ function spray_profile_from_composition(_composition, _temperature_k) {
         spread:      clamp( _bonds, 5, 60),                       // half cone, degrees
         droplets:    clamp(1 + floor(_nodes / 2), 1, 8),                 // per burst
         pierce:      max(0, _pierce),
-        effects:     spray_effects_from_traits(_t),                      // see Status.gml
+        effects:     _fx,                                                // see Status.gml
         cleanse:     _cleanse,
         gas_radius:  clamp(16 + 2 * _toxic, 8, 120),                     // gas: final size, px
         gas_life:    clamp(180 + 20 * _toxic, 60, 900)                   // gas: lifetime, frames

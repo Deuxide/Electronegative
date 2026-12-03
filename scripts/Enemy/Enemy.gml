@@ -4,14 +4,17 @@
 // =====================================================================
 
 #macro ENEMY_HALF         3       // half-size of the enemy box, px, used only for spawning
-#macro ENEMY_SPAWN_COUNT  32       // enemies placed per floor
+#macro ENEMY_SPAWN_COUNT  32      // enemies placed per floor
 #macro ENEMY_SPAWN_CLEAR  96      // min px from the player start to a spawn point
 #macro ENEMY_START_X      720     // player start in Main_Menu (Player_1)
 #macro ENEMY_START_Y      400
 #macro ENEMY_DEBUG_PATHS  false   // draw planned paths and aggro range
-
 #macro ENEMY_SEP_RADIUS  14      // px: enemies closer than this push each other apart
 #macro ENEMY_SEP_PUSH    0.6     // max px per frame a separation push can move an enemy
+#macro BURN_SPEED         1.75    // px per step while burning (fixed, ignores personality and slow)
+#macro BURN_RUN_DIST      96      // px: longest single run while burning
+#macro BURN_REPICK_FRAMES 30     // frames before a burning enemy picks a new run target anyway
+#macro GAS_FLEE_RANGE    120     // px: gas closer than this makes an enemy run away from it
 
 // Default traits. Children override fields in their own Create.
 function enemy_default_profile() {
@@ -119,6 +122,51 @@ function enemy_path_to(_path_id, _x, _y, _tx, _ty, _spd, _diag) {
     var _ok = mp_grid_path(_mp, _path_id, _x, _y, _tx, _ty, _diag);
     if (_ok) path_start(_path_id, _spd, path_action_stop, false);
     return _ok;
+}
+
+// Direction (degrees) away from nearby gas, weighted so closer gas pushes harder.
+// Returns -1 if no gas is in range. Other effects can use this too.
+function enemy_gas_flee_dir(_x, _y, _range) {
+    if (!variable_global_exists("spray_gas")) return -1;
+
+    var _list = global.spray_gas;
+    var _ax = 0;
+    var _ay = 0;
+    var _n = 0;
+    for (var i = 0; i < array_length(_list); i++) {
+        var _g = _list[i];
+        var _d = point_distance(_x, _y, _g.x, _g.y);
+        if (_d >= _range || _d < 0.01) continue;
+
+        var _w = (_range - _d) / _range;
+        _ax += (_x - _g.x) / _d * _w;
+        _ay += (_y - _g.y) / _d * _w;
+        _n++;
+    }
+
+    if (_n == 0 || (_ax == 0 && _ay == 0)) return -1;
+    return point_direction(0, 0, _ax, _ay);
+}
+
+// Picks a random run target (away from gas if possible) and starts walking there.
+// Returns true if a route was found.
+function enemy_pick_run(_path_id, _x, _y, _spd, _diag) {
+    var _flee = enemy_gas_flee_dir(_x, _y, GAS_FLEE_RANGE);
+
+    for (var _try = 0; _try < 8; _try++) {
+        var _a;
+        if (_flee >= 0 && _try < 5) {
+            _a = _flee + irandom_range(-35, 35);   // away from the gas, with some spread
+        } else {
+            _a = random(360);                       // no gas, or the gas direction is blocked
+        }
+
+        var _dist = irandom_range(48, BURN_RUN_DIST);
+        var _tx = clamp(_x + lengthdir_x(_dist, _a), 0, room_width - 1);
+        var _ty = clamp(_y + lengthdir_y(_dist, _a), 0, room_height - 1);
+        if (enemy_path_to(_path_id, _x, _y, _tx, _ty, _spd, _diag)) return true;
+    }
+    return false;
 }
 
 // Picks a random tile near home that can be reached, and starts walking there. Returns true on success.

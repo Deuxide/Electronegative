@@ -29,6 +29,7 @@ if (sprite_index != noone) {
     var _col = c_silver;
     if (state == "wander") _col = c_yellow;
     if (state == "chase")  _col = c_red;
+    if (state == "burn")   _col = c_orange;
     if (_flashing) _col = c_white;
     draw_circle_colour(x, y, ENEMY_HALF + 10, _col, _col, false);
 }
