@@ -36,6 +36,14 @@
 
 #macro SPRAY_BATCH_SQUARES  1000    // squares per primitive batch when drawing
 #macro GAS_TRAIT_MULT      0.75    // gas compositions: every effect strength is multiplied by this
+#macro FLAM_IGNITE_BASE_K    750    // a Flammable composition ignites at this temperature (K)
+#macro FLAM_IGNITE_PER_POINT 10     // each Flammable point lowers the ignition temperature by this many K
+#macro FLAM_IGNITE_MIN_K     300    // ignition temperature never goes below this
+
+// Temperature (K) at which a Flammable total of _flam_points starts to burn.
+function flam_ignition_k(_flam_points) {
+    return max(FLAM_IGNITE_MIN_K, FLAM_IGNITE_BASE_K - FLAM_IGNITE_PER_POINT * _flam_points);
+}
 
 
 // ---- Setup ----
@@ -171,8 +179,10 @@ function spray_noisy_color(_c) {
 // Each effect: id, strength, frames (droplet hit length), linger (gas, after leaving).
 // Damage traits (Flammable, Corrosive, Acidic, Toxic) add up into one "dot" stream.
 // Each also has its own effect: burn glows, corrode weakens armor and attack.
-function spray_effects_from_traits(_t) {
-    var _flam = max(0, spray_trait(_t, "Flammable"));
+function spray_effects_from_traits(_t, _temperature_k) {
+    // Flammable only works when hot enough. Below the ignition temperature it does nothing.
+    var _flam_raw = max(0, spray_trait(_t, "Flammable"));
+    var _flam = (_flam_raw > 0 && _temperature_k >= flam_ignition_k(_flam_raw)) ? _flam_raw : 0;
     var _corr = max(0, spray_trait(_t, "Corrosive") + spray_trait(_t, "Acidic"));
     var _tox  = max(0, spray_trait(_t, "Toxic"));
     var _rea  = max(0, spray_trait(_t, "Reactive"));
@@ -217,7 +227,7 @@ function spray_profile_from_composition(_composition, _temperature_k) {
     var _cleanse = [];   // Disinfectant does nothing for now
 
     // Gas is weaker overall: every effect strength is scaled down.
-    var _fx = spray_effects_from_traits(_t);
+    var _fx = spray_effects_from_traits(_t, _temperature_k);
     if (_mode == "gas") {
         for (var f = 0; f < array_length(_fx); f++) {
             _fx[f].strength *= GAS_TRAIT_MULT;

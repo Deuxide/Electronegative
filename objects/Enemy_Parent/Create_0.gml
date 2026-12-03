@@ -20,3 +20,5 @@ path_timer = irandom(path_profile.repath_frames);   // stagger repaths between e
 wait_timer = irandom_range(0, 60);
 home_x = x;
 home_y = y;
+burn_timer = 0;          // frames until a burning enemy picks its next run
+burn_moving = false;     // was a burn run still moving last frame (to spot a finished run)
