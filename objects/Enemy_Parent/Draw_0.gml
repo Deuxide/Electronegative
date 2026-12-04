@@ -34,19 +34,15 @@ if (sprite_index != noone) {
     draw_circle_colour(x, y, ENEMY_HALF + 10, _col, _col, false);
 }
 
-var _hp_before = hp;
-status_update(id);
-
 // ---- Damage numbers: float up from the top right and fade out ----
+// ---- Damage numbers: Font1 digits, float up from the top right and fade out ----
 for (var i = 0; i < array_length(dmg_pops); i++) {
     var _pop = dmg_pops[i];
     var _t = _pop.age / DMG_POP_LIFE;
     draw_set_alpha(1 - _t);
-    draw_set_color(c_white);
-    draw_text(x + DMG_POP_OFF_X, y - DMG_POP_OFF_Y - _t * DMG_POP_RISE, string(_pop.val));
+    draw_sprite_number(Font1, _pop.val, x + DMG_POP_OFF_X, y - DMG_POP_OFF_Y - _t * DMG_POP_RISE, 0.5, 1);
 }
 draw_set_alpha(1);
-draw_set_color(c_white);
 
 if (ENEMY_DEBUG_PATHS) {
     draw_set_colour(c_aqua);
