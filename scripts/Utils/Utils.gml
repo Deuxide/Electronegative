@@ -40,3 +40,33 @@ function get_random_element(_elements) {
 function angle_lerp(_current, _target, _amount) {
     return _current + angle_difference(_target, _current) * _amount;
 }
+
+
+
+
+
+function draw_sprite_number(_sprite, _value, _x, _y, _spacing = 0.5, _align = 1) {
+    var _str = string(_value);
+    var _len = string_length(_str);
+
+    var _width = _len * sprite_get_width(_sprite) + (_len - 1) * _spacing;
+
+    switch (_align) {
+        case 1: break;              // Left
+        case 2: _x -= _width / 2; break; // Center
+        case 3: _x -= _width; break;     // Right
+    }
+
+    for (var i = 1; i <= _len; i++) {
+        var _digit = real(string_char_at(_str, i));
+        var _frame = (_digit + 9) mod 10;
+
+        draw_sprite(
+            _sprite,
+            _frame,
+            _x + (i - 1) * (sprite_get_width(_sprite) + _spacing),
+            _y
+        );
+    }
+}
+
