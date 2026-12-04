@@ -173,5 +173,5 @@ for (var i = 0; i < array_length(composition.nodes); i++) {
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 draw_set_color(c_white);
-draw_text(_box_x, _box_y + _box_h + 2, "   " + composition_formula(composition));
-draw_text(_box_x, _box_y + _box_h + 20, "   T = " + string(temperature_k) + " K");
+//draw_text(_box_x, _box_y + _box_h + 2, "   " + composition_formula(composition));
+//draw_text(_box_x, _box_y + _box_h + 20, "   T = " + string(temperature_k) + " K");

@@ -1,23 +1,27 @@
 // =====================================================================
 // HUD.gml : minimal HUD, drawn from the GUI event of UIX_Manager.
-// Bottom-left stack:
-//   Vitals panel : player HP and stamina bars
-//   Weapon panel : ammo bar, pressure, temperature, average damage
+// Top-right : player vitals (HP and stamina bars)
+// Bottom-left: weapon panel (ammo bar, pressure, temperature, average damage)
 // Every panel is a black square with padding, alpha 0.87.
 // The HUD only reads state. It never changes the player, weapon or composition.
 // =====================================================================
 
 #macro HUD_ALPHA           0.87   // panel opacity
-#macro HUD_MARGIN          16     // px from the bottom-left corner of the GUI
-#macro HUD_PAD             8      // padding inside each panel, px
-#macro HUD_BAR_W           160    // bar width, px
-#macro HUD_BAR_H           10     // bar height, px
+#macro HUD_MARGIN          16     // px from the GUI edges
+#macro HUD_PAD             10     // padding inside each panel, px
+#macro HUD_BAR_W           300    // bar length, px
+#macro HUD_BAR_H           14     // bar thickness, px
 #macro HUD_LINE_H          16     // height of one text row, px
-#macro HUD_GAP             6      // gap between rows and panels, px
+#macro HUD_TEXT_GAP        5      // space between a text row and its bar, px
+#macro HUD_GAP             8      // gap between rows and panels, px
 #macro HUD_PANEL_W         (HUD_BAR_W + HUD_PAD * 2)
+
+// One bar row: text, space, bar
+#macro HUD_BAR_ROW_H       (HUD_LINE_H + HUD_TEXT_GAP + HUD_BAR_H)
 
 #macro HUD_REF_TEMP_K      300    // temperature at which pressure equals its base value (K)
 #macro HUD_PRESSURE_SCALE  1      // tuning knob for the pressure readout
+#macro HUD_FONT Hud_Font
 
 // Black square panel at HUD_ALPHA opacity.
 function hud_panel(_x, _y, _w, _h) {
@@ -34,8 +38,9 @@ function hud_bar(_x, _y, _value, _max, _col) {
                    _pct, c_dkgray, _col, _col, 0, true, false);
 }
 
-// One line of white text at the top-left of (_x, _y).
+// One line of text at the top-left of (_x, _y).
 function hud_text(_x, _y, _str, _col = c_white) {
+    draw_set_font(HUD_FONT);
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
     draw_set_color(_col);
@@ -61,16 +66,23 @@ function hud_avg_damage(_profile) {
 
 // Draws the whole HUD. Call from the GUI event (Draw 64).
 function hud_draw() {
+	var _prev_font = draw_get_font();
+    var _gw = display_get_gui_width();
     var _gh = display_get_gui_height();
-    var _x = HUD_MARGIN;
-    var _hx = _x + HUD_PAD;
+
+    var _hx_pad = HUD_PAD;
 
     // Panel heights
-    var _vit_h = HUD_PAD * 2 + 2 * (HUD_LINE_H + HUD_BAR_H) + HUD_GAP;
-    var _wpn_h = HUD_PAD * 2 + (HUD_LINE_H + HUD_BAR_H) + HUD_GAP + 3 * HUD_LINE_H;
+    var _vit_h = HUD_PAD * 2 + 2 * HUD_BAR_ROW_H + HUD_GAP;
+    var _wpn_h = HUD_PAD * 2 + HUD_BAR_ROW_H + HUD_GAP + 3 * HUD_LINE_H;
 
+    // Vitals: top-right corner
+    var _vit_x = _gw - HUD_MARGIN - HUD_PANEL_W;
+    var _vit_y = HUD_MARGIN;
+
+    // Weapon: bottom-left corner
+    var _wpn_x = HUD_MARGIN;
     var _wpn_y = _gh - HUD_MARGIN - _wpn_h;
-    var _vit_y = _wpn_y - HUD_GAP - _vit_h;
 
     // ---------------- Vitals: HP and stamina ----------------
     var _player = instance_find(Player_Parent, 0);
@@ -81,15 +93,18 @@ function hud_draw() {
     var _sta     = _has_player ? _player.stamina : 0;
     var _sta_max = _has_player ? _player.stamina_max : 0;
 
-    hud_panel(_x, _vit_y, HUD_PANEL_W, _vit_h);
+    hud_panel(_vit_x, _vit_y, HUD_PANEL_W, _vit_h);
 
+    var _tx = _vit_x + _hx_pad;
     var _ry = _vit_y + HUD_PAD;
-    hud_text(_hx, _ry, "HP " + string(floor(_hp)) + " / " + string(_hp_max));
-    hud_bar(_hx, _ry + HUD_LINE_H, _hp, _hp_max, c_red);
 
-    _ry += HUD_LINE_H + HUD_BAR_H + HUD_GAP;
-    hud_text(_hx, _ry, "STA " + string(floor(_sta)) + " / " + string(_sta_max));
-    hud_bar(_hx, _ry + HUD_LINE_H, _sta, _sta_max, c_lime);
+    hud_text(_tx, _ry, "HP " + string(floor(_hp)) + " / " + string(_hp_max));
+    hud_bar(_tx, _ry + HUD_LINE_H + HUD_TEXT_GAP, _hp, _hp_max, c_red);
+
+    _ry += HUD_BAR_ROW_H + HUD_GAP;
+
+    hud_text(_tx, _ry, "STA " + string(floor(_sta)) + " / " + string(_sta_max));
+    hud_bar(_tx, _ry + HUD_LINE_H + HUD_TEXT_GAP, _sta, _sta_max, c_lime);
 
     // ---------------- Weapon: ammo and spray stats ----------------
     var _weapon = instance_find(Weapon_Parent, 0);
@@ -100,29 +115,32 @@ function hud_draw() {
     var _ammo     = _has_weapon ? _weapon.ammo : 0;
     var _ammo_max = _has_weapon ? _weapon.max_ammo : 0;
 
-    hud_panel(_x, _wpn_y, HUD_PANEL_W, _wpn_h);
+    hud_panel(_wpn_x, _wpn_y, HUD_PANEL_W, _wpn_h);
 
+    _tx = _wpn_x + _hx_pad;
     _ry = _wpn_y + HUD_PAD;
-    hud_text(_hx, _ry, "AMMO " + string(floor(_ammo)) + " / " + string(_ammo_max));
-    hud_bar(_hx, _ry + HUD_LINE_H, _ammo, _ammo_max, c_aqua);
 
-    _ry += HUD_LINE_H + HUD_BAR_H + HUD_GAP;
+    hud_text(_tx, _ry, "AMMO " + string(floor(_ammo)) + " / " + string(_ammo_max));
+    hud_bar(_tx, _ry + HUD_LINE_H + HUD_TEXT_GAP, _ammo, _ammo_max, c_aqua);
+
+    _ry += HUD_BAR_ROW_H + HUD_GAP;
 
     var _profile = _has_cm ? _cm.spray_profile : undefined;
     var _temp = _has_cm ? _cm.temperature_k : HUD_REF_TEMP_K;
 
     if (is_undefined(_profile)) {
         // No composition profile yet (empty composition or not built)
-        hud_text(_hx, _ry, "Pressure   -");
-        hud_text(_hx, _ry + HUD_LINE_H, "Temp       " + string(_temp) + " K");
-        hud_text(_hx, _ry + HUD_LINE_H * 2, "Avg dmg    -");
+        hud_text(_tx, _ry, "Pressure   -");
+        hud_text(_tx, _ry + HUD_LINE_H, "Temp       " + string(_temp) + " K");
+        hud_text(_tx, _ry + HUD_LINE_H * 2, "Avg dmg    -");
     } else {
-        hud_text(_hx, _ry, "Pressure   " + string_format(hud_pressure(_profile, _temp), 1, 1));
-        hud_text(_hx, _ry + HUD_LINE_H, "Temp       " + string(_temp) + " K  (" + composition_phase(_temp) + ")");
-        hud_text(_hx, _ry + HUD_LINE_H * 2, "Avg dmg    " + string_format(hud_avg_damage(_profile), 1, 1) + " /s");
+        hud_text(_tx, _ry, "Pressure   " + string_format(hud_pressure(_profile, _temp), 1, 1));
+        hud_text(_tx, _ry + HUD_LINE_H, "Temp       " + string(_temp) + " K  (" + composition_phase(_temp) + ")");
+        hud_text(_tx, _ry + HUD_LINE_H * 2, "Avg dmg    " + string_format(hud_avg_damage(_profile), 1, 1) + " /s");
     }
 
     // Leave draw state clean for the next draw call
+    draw_set_font(_prev_font);
     draw_set_alpha(1);
     draw_set_color(c_white);
     draw_set_halign(fa_left);

@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"HUD",
   "parent":{
-    "name":"Gamevidia",
-    "path":"Gamevidia.yyp",
+    "name":"UIX",
+    "path":"folders/UIX.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",
