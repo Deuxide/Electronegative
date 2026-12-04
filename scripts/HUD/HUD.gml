@@ -120,7 +120,9 @@ function hud_draw() {
     _tx = _wpn_x + _hx_pad;
     _ry = _wpn_y + HUD_PAD;
 
-    hud_text(_tx, _ry, "AMMO " + string(floor(_ammo)) + " / " + string(_ammo_max));
+    hud_text(_tx, _ry, (_has_weapon && _weapon.reloading)
+        ? "RELOADING"
+        : ("AMMO " + string(floor(_ammo)) + " / " + string(_ammo_max)));
     hud_bar(_tx, _ry + HUD_LINE_H + HUD_TEXT_GAP, _ammo, _ammo_max, c_aqua);
 
     _ry += HUD_BAR_ROW_H + HUD_GAP;

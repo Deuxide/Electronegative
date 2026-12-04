@@ -8,6 +8,7 @@ master = noone;
 // Input
 fire_button = mb_left;     // mouse button that fires
 fire_hold = true;          // true: fires while held, false: fires on press
+reload_key = ord("R");   // press to reload manually
 
 // Timing (frames)
 cooldown = 0;              // frames between shots
@@ -19,3 +20,8 @@ on_fire = undefined;
 // Ammo pool, shown by the HUD. Nothing spends it yet.
 max_ammo = 100;
 ammo = max_ammo;
+
+// Reload: starts when ammo hits 0. No firing until done.
+reloading = false;
+reload_timer = 0;        // frames left in the reload
+reload_seconds = function() { return 3; };   // children override this

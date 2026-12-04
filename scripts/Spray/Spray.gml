@@ -51,6 +51,12 @@
 #macro SPRAY_PRESSURE_MIN           10
 #macro SPRAY_PRESSURE_MAX           120
 
+// Ammo drain while spraying: ammo per second = SPRAY_AMMO_BASE + SPRAY_AMMO_PER_PRESSURE x pressure
+#macro SPRAY_AMMO_BASE          8     // gives 10/s at pressure 10
+#macro SPRAY_AMMO_PER_PRESSURE  0.2   // gives 20/s at pressure 60
+#macro SPRAY_RELOAD_BASE  3   // seconds of reload, plus 1 s per 10 pressure
+
+
 // Temperature (K) at which a Flammable total of _flam_points starts to burn.
 function flam_ignition_k(_flam_points) {
     return max(FLAM_IGNITE_MIN_K, FLAM_IGNITE_BASE_K - FLAM_IGNITE_PER_POINT * _flam_points);
