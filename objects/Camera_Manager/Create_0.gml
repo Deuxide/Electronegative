@@ -17,7 +17,7 @@ view_visible[0] = true;
 // Create camera
 camera = camera_create_view(0, 0, RES_W / DEFAULT_ZOOM, RES_H / DEFAULT_ZOOM);
 
-target = Player_1
+target = noone;   // set when the player spawns (Round_Manager)
 
 view_set_camera(0, camera);
 

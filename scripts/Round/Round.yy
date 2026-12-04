@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"Round",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"Round",
+  "parent":{
+    "name":"UIX",
+    "path":"folders/UIX.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

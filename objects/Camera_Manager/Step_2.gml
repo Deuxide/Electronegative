@@ -1,4 +1,7 @@
 /// @description 
+// No player yet (card screen): leave the camera alone
+if (!instance_exists(target)) exit;
+
 // Get current camera position
 var camX = camera_get_view_x(camera);
 var camY = camera_get_view_y(camera);
