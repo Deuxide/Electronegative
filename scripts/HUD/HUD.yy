@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"HUD",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"HUD",
+  "parent":{
+    "name":"Gamevidia",
+    "path":"Gamevidia.yyp",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

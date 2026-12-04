@@ -16,5 +16,6 @@ cooldown_timer = 0;
 // Shot behaviour: set by child weapons, e.g. function() { ... }
 on_fire = undefined;
 
-// Reserved for bullet weapons later
-ammo = 0;
+// Ammo pool, shown by the HUD. Nothing spends it yet.
+max_ammo = 100;
+ammo = max_ammo;

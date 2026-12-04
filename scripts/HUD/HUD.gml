@@ -1,0 +1,130 @@
+// =====================================================================
+// HUD.gml : minimal HUD, drawn from the GUI event of UIX_Manager.
+// Bottom-left stack:
+//   Vitals panel : player HP and stamina bars
+//   Weapon panel : ammo bar, pressure, temperature, average damage
+// Every panel is a black square with padding, alpha 0.87.
+// The HUD only reads state. It never changes the player, weapon or composition.
+// =====================================================================
+
+#macro HUD_ALPHA           0.87   // panel opacity
+#macro HUD_MARGIN          16     // px from the bottom-left corner of the GUI
+#macro HUD_PAD             8      // padding inside each panel, px
+#macro HUD_BAR_W           160    // bar width, px
+#macro HUD_BAR_H           10     // bar height, px
+#macro HUD_LINE_H          16     // height of one text row, px
+#macro HUD_GAP             6      // gap between rows and panels, px
+#macro HUD_PANEL_W         (HUD_BAR_W + HUD_PAD * 2)
+
+#macro HUD_REF_TEMP_K      300    // temperature at which pressure equals its base value (K)
+#macro HUD_PRESSURE_SCALE  1      // tuning knob for the pressure readout
+
+// Black square panel at HUD_ALPHA opacity.
+function hud_panel(_x, _y, _w, _h) {
+    draw_set_alpha(HUD_ALPHA);
+    draw_set_color(c_black);
+    draw_rectangle(_x, _y, _x + _w, _y + _h, false);
+    draw_set_alpha(1);
+}
+
+// Bar filled to _value / _max, using draw_healthbar.
+function hud_bar(_x, _y, _value, _max, _col) {
+    var _pct = (_max > 0) ? clamp(_value / _max, 0, 1) * 100 : 0;
+    draw_healthbar(_x, _y, _x + HUD_BAR_W, _y + HUD_BAR_H,
+                   _pct, c_dkgray, _col, _col, 0, true, false);
+}
+
+// One line of white text at the top-left of (_x, _y).
+function hud_text(_x, _y, _str, _col = c_white) {
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_color(_col);
+    draw_text(_x, _y, _str);
+}
+
+// Pressure readout. Placeholder formula until the game has real gas pressure:
+// burst force (droplets x speed), scaled by temperature relative to HUD_REF_TEMP_K.
+function hud_pressure(_profile, _temperature_k) {
+    return _profile.droplets * _profile.speed
+         * (_temperature_k / HUD_REF_TEMP_K) * HUD_PRESSURE_SCALE;
+}
+
+// Average damage per second of the damage-over-time effect in the profile.
+// A droplet hit gives one second of it, so this is also damage per hit.
+function hud_avg_damage(_profile) {
+    for (var i = 0; i < array_length(_profile.effects); i++) {
+        var _e = _profile.effects[i];
+        if (status_is_dot(_e.id)) return _e.strength;
+    }
+    return 0;
+}
+
+// Draws the whole HUD. Call from the GUI event (Draw 64).
+function hud_draw() {
+    var _gh = display_get_gui_height();
+    var _x = HUD_MARGIN;
+    var _hx = _x + HUD_PAD;
+
+    // Panel heights
+    var _vit_h = HUD_PAD * 2 + 2 * (HUD_LINE_H + HUD_BAR_H) + HUD_GAP;
+    var _wpn_h = HUD_PAD * 2 + (HUD_LINE_H + HUD_BAR_H) + HUD_GAP + 3 * HUD_LINE_H;
+
+    var _wpn_y = _gh - HUD_MARGIN - _wpn_h;
+    var _vit_y = _wpn_y - HUD_GAP - _vit_h;
+
+    // ---------------- Vitals: HP and stamina ----------------
+    var _player = instance_find(Player_Parent, 0);
+    var _has_player = instance_exists(_player);
+
+    var _hp     = _has_player ? _player.hp : 0;
+    var _hp_max = _has_player ? _player.hp_max : 0;
+    var _sta     = _has_player ? _player.stamina : 0;
+    var _sta_max = _has_player ? _player.stamina_max : 0;
+
+    hud_panel(_x, _vit_y, HUD_PANEL_W, _vit_h);
+
+    var _ry = _vit_y + HUD_PAD;
+    hud_text(_hx, _ry, "HP " + string(floor(_hp)) + " / " + string(_hp_max));
+    hud_bar(_hx, _ry + HUD_LINE_H, _hp, _hp_max, c_red);
+
+    _ry += HUD_LINE_H + HUD_BAR_H + HUD_GAP;
+    hud_text(_hx, _ry, "STA " + string(floor(_sta)) + " / " + string(_sta_max));
+    hud_bar(_hx, _ry + HUD_LINE_H, _sta, _sta_max, c_lime);
+
+    // ---------------- Weapon: ammo and spray stats ----------------
+    var _weapon = instance_find(Weapon_Parent, 0);
+    var _has_weapon = instance_exists(_weapon);
+    var _cm = instance_find(Composition_Manager, 0);
+    var _has_cm = instance_exists(_cm);
+
+    var _ammo     = _has_weapon ? _weapon.ammo : 0;
+    var _ammo_max = _has_weapon ? _weapon.max_ammo : 0;
+
+    hud_panel(_x, _wpn_y, HUD_PANEL_W, _wpn_h);
+
+    _ry = _wpn_y + HUD_PAD;
+    hud_text(_hx, _ry, "AMMO " + string(floor(_ammo)) + " / " + string(_ammo_max));
+    hud_bar(_hx, _ry + HUD_LINE_H, _ammo, _ammo_max, c_aqua);
+
+    _ry += HUD_LINE_H + HUD_BAR_H + HUD_GAP;
+
+    var _profile = _has_cm ? _cm.spray_profile : undefined;
+    var _temp = _has_cm ? _cm.temperature_k : HUD_REF_TEMP_K;
+
+    if (is_undefined(_profile)) {
+        // No composition profile yet (empty composition or not built)
+        hud_text(_hx, _ry, "Pressure   -");
+        hud_text(_hx, _ry + HUD_LINE_H, "Temp       " + string(_temp) + " K");
+        hud_text(_hx, _ry + HUD_LINE_H * 2, "Avg dmg    -");
+    } else {
+        hud_text(_hx, _ry, "Pressure   " + string_format(hud_pressure(_profile, _temp), 1, 1));
+        hud_text(_hx, _ry + HUD_LINE_H, "Temp       " + string(_temp) + " K  (" + composition_phase(_temp) + ")");
+        hud_text(_hx, _ry + HUD_LINE_H * 2, "Avg dmg    " + string_format(hud_avg_damage(_profile), 1, 1) + " /s");
+    }
+
+    // Leave draw state clean for the next draw call
+    draw_set_alpha(1);
+    draw_set_color(c_white);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+}
