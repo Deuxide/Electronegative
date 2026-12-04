@@ -43,7 +43,7 @@ global.gaseous_elements = [
 	], #FFFF30, 1.39 ],
 
 	["Cl", "Chlorine", 1, 3.0, 4, [
-	    ["Disinfectant", 7]
+	    ["Disinfectant", 5]
 	], #00FF00, 1.34 ],
 
 	["Br", "Bromine", 1, 2.8, 7, [

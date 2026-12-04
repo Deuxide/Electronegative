@@ -44,7 +44,7 @@
 // Weapon numbers from the composition (tuning)
 #macro SPRAY_BASE_TEMP_K  300   // fixed base temperature (K); Reactive and Disinfectant shift it
 #macro SPRAY_TEMP_PER_REACTIVE      20    // K added per Reactive point
-#macro SPRAY_TEMP_PER_DISINFECTANT  1    // K removed per Disinfectant point
+#macro SPRAY_TEMP_PER_DISINFECTANT  0.5    // K removed per Disinfectant point
 #macro SPRAY_PRESSURE_BASE          10    // pressure with no bonds and no Reactive
 #macro SPRAY_PRESSURE_PER_BOND      1     // pressure added per bond
 #macro SPRAY_PRESSURE_PER_REACTIVE  1   // pressure added per Reactive point (negative lowers it)

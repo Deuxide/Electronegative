@@ -3,9 +3,8 @@
 if (cooldown_timer > 0) cooldown_timer--;
 
 // Manual reload: press the reload key when there is ammo to refill
-if (!reloading && max_ammo > 0 && ammo < (max_ammo * 0.8) && keyboard_check_pressed(reload_key)) {
-    reloading = true;
-    reload_timer = reload_seconds() * 60;   // seconds to frames
+if (!reloading && max_ammo > 0 && ammo < (max_ammo*0.85) && keyboard_check_pressed(reload_key)) {
+    reload_start();
 }
 
 // Reloading: count down, refill when done. No firing meanwhile.
@@ -20,8 +19,7 @@ if (reloading) {
 
 // Out of ammo: start an automatic reload
 if (max_ammo > 0 && ammo <= 0) {
-    reloading = true;
-    reload_timer = reload_seconds() * 60;
+    reload_start();
     exit;
 }
 

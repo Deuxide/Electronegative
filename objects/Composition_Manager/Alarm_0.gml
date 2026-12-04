@@ -6,5 +6,5 @@ if (_a < _b) {
     profile_dirty = true;   // rebuild the spray profile on the next step
     _a += 1;
 
-    alarm[0] = 10; // wait 20 frames before next addition
+    alarm[0] = 5;
 }

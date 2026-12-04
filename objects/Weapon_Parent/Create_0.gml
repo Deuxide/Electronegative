@@ -24,4 +24,13 @@ ammo = max_ammo;
 // Reload: starts when ammo hits 0. No firing until done.
 reloading = false;
 reload_timer = 0;        // frames left in the reload
-reload_seconds = function() { return 3; };   // children override this
+reload_seconds = function() { return 1; };   // children override this
+
+reload_total = 1;   // frames of the current reload, for the HUD progress bar
+
+// Starts a reload, using the weapon's reload time
+reload_start = function() {
+    reload_total = reload_seconds() * 60;   // seconds to frames
+    reload_timer = reload_total;
+    reloading = true;
+};

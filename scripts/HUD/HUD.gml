@@ -32,10 +32,10 @@ function hud_panel(_x, _y, _w, _h) {
 }
 
 // Bar filled to _value / _max, using draw_healthbar.
-function hud_bar(_x, _y, _value, _max, _col) {
+function hud_bar(_x, _y, _value, _max, _col, _col2 = _col) {
     var _pct = (_max > 0) ? clamp(_value / _max, 0, 1) * 100 : 0;
     draw_healthbar(_x, _y, _x + HUD_BAR_W, _y + HUD_BAR_H,
-                   _pct, c_dkgray, _col, _col, 0, true, false);
+                   _pct, c_dkgray, _col, _col2, 0, true, false);
 }
 
 // One line of text at the top-left of (_x, _y).
@@ -63,6 +63,14 @@ function hud_avg_damage(_profile) {
     }
     return 0;
 }
+
+// White fill from the left over a bar, for reload progress (0 to 1).
+function hud_reload_bar(_x, _y, _progress) {
+    draw_set_alpha(1);
+    draw_set_color(c_white);
+    draw_rectangle(_x, _y, _x + HUD_BAR_W * clamp(_progress, 0, 1), _y + HUD_BAR_H, false);
+}
+
 
 // Draws the whole HUD. Call from the GUI event (Draw 64).
 function hud_draw() {
@@ -124,6 +132,11 @@ function hud_draw() {
         ? "RELOADING"
         : ("AMMO " + string(floor(_ammo)) + " / " + string(_ammo_max)));
     hud_bar(_tx, _ry + HUD_LINE_H + HUD_TEXT_GAP, _ammo, _ammo_max, c_aqua);
+    if (_has_weapon && _weapon.reloading) {
+        var _progress = 1 - _weapon.reload_timer / max(1, _weapon.reload_total);
+        hud_reload_bar(_tx, _ry + HUD_LINE_H + HUD_TEXT_GAP, _progress);
+    }
+
 
     _ry += HUD_BAR_ROW_H + HUD_GAP;
 

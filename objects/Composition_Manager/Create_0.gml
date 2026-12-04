@@ -5,7 +5,7 @@ composition = composition_create();
 randomise()
 
 _a = 0
-_b = 10
+_b = 20
 
 temperature_k = SPRAY_BASE_TEMP_K;
 
@@ -13,4 +13,4 @@ temperature_k = SPRAY_BASE_TEMP_K;
 spray_profile = undefined;
 profile_dirty = true;
 
-alarm[0] = 20;
+alarm[0] = 60;
