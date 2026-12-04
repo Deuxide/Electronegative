@@ -8,6 +8,5 @@ if (current_floor == undefined) {
 
 if (current_floor != undefined) {
     nav_grid = path_build_mp_grid(current_floor.data.grid);
-    enemy_spawn_on_floor(obj_enemy, ENEMY_SPAWN_COUNT);
 }
 // bsp_debug_print(current_floor.data);   // optional: ASCII view in the output log
