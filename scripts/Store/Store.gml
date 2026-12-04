@@ -19,8 +19,8 @@ global.gaseous_elements = [
 	], #909090, 1.30 ],
 
 	["N", "Nitrogen", 3, 3.0, 2, [
-	    ["Reactive", -8],
-		["Flammable", -4]
+	    ["Reactive", -4],
+		["Flammable", -2]
 	], #3050F8, 1.13 ],
 
 	["O", "Oxygen", 2, 3.5, 3, [
@@ -29,7 +29,7 @@ global.gaseous_elements = [
 	], #FF0D0D, 1.12 ],
 
 	["F", "Fluorine", 1, 4.0, 8, [
-	    ["Reactive", 16],
+	    ["Reactive", 14],
 	    ["Corrosive", 5]
 	], #90E050, 1.07 ],
 

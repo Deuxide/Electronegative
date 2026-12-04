@@ -43,14 +43,13 @@
 
 // Weapon numbers from the composition (tuning)
 #macro SPRAY_BASE_TEMP_K  300   // fixed base temperature (K); Reactive and Disinfectant shift it
-#macro SPRAY_TEMP_PER_REACTIVE      10    // K added per Reactive point
+#macro SPRAY_TEMP_PER_REACTIVE      20    // K added per Reactive point
 #macro SPRAY_TEMP_PER_DISINFECTANT  1    // K removed per Disinfectant point
 #macro SPRAY_PRESSURE_BASE          10    // pressure with no bonds and no Reactive
-#macro SPRAY_PRESSURE_PER_BOND      2     // pressure added per bond
+#macro SPRAY_PRESSURE_PER_BOND      1     // pressure added per bond
 #macro SPRAY_PRESSURE_PER_REACTIVE  1   // pressure added per Reactive point (negative lowers it)
-#macro SPRAY_PRESSURE_MIN           1
+#macro SPRAY_PRESSURE_MIN           10
 #macro SPRAY_PRESSURE_MAX           120
-#macro SPRAY_SPEED_PER_PRESSURE     0.3   // droplet/gas speed, px per frame, per pressure point
 
 // Temperature (K) at which a Flammable total of _flam_points starts to burn.
 function flam_ignition_k(_flam_points) {
@@ -284,7 +283,7 @@ function spray_profile_from_composition(_composition, _temperature_k) {
         temperature_k: _temp_k,                             // effective temperature, for the HUD
         pressure:    _pressure,                             // for the HUD
         color:       spray_color_for(_composition),
-        speed:       4,//_pressure * SPRAY_SPEED_PER_PRESSURE,  // px per frame, from pressure
+        speed:      7 * log10(_pressure - 7),  // px per frame, from pressure
         range:       clamp(120 - (2 * _reactive), 40, 400), // px, higher Reactive = shorter
         spread:      clamp(_bonds, 5, 60),                  // half cone, degrees
         droplets:    clamp(1 + floor(_nodes / 2), 1, 8),    // per burst
