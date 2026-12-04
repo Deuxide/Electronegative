@@ -41,6 +41,17 @@
 #macro FLAM_IGNITE_MIN_K     300    // ignition temperature never goes below this
 #macro GAS_BURN_LIFE_MULT    0.15   // gas life multiplier when Flammable is lit (ignition temp reached)
 
+// Weapon numbers from the composition (tuning)
+#macro SPRAY_BASE_TEMP_K  300   // fixed base temperature (K); Reactive and Disinfectant shift it
+#macro SPRAY_TEMP_PER_REACTIVE      10    // K added per Reactive point
+#macro SPRAY_TEMP_PER_DISINFECTANT  1    // K removed per Disinfectant point
+#macro SPRAY_PRESSURE_BASE          10    // pressure with no bonds and no Reactive
+#macro SPRAY_PRESSURE_PER_BOND      2     // pressure added per bond
+#macro SPRAY_PRESSURE_PER_REACTIVE  1   // pressure added per Reactive point (negative lowers it)
+#macro SPRAY_PRESSURE_MIN           1
+#macro SPRAY_PRESSURE_MAX           120
+#macro SPRAY_SPEED_PER_PRESSURE     0.3   // droplet/gas speed, px per frame, per pressure point
+
 // Temperature (K) at which a Flammable total of _flam_points starts to burn.
 function flam_ignition_k(_flam_points) {
     return max(FLAM_IGNITE_MIN_K, FLAM_IGNITE_BASE_K - FLAM_IGNITE_PER_POINT * _flam_points);
@@ -209,9 +220,30 @@ function spray_effects_from_traits(_t, _temperature_k) {
 }
 
 
+
+// Temperature the spray works at: player temperature, plus Reactive heat, minus Disinfectant cooling.
+function spray_effective_temperature(_base_k, _t) {
+    var _reactive = spray_trait(_t, "Reactive");
+    var _disinf   = spray_trait(_t, "Disinfectant");
+    return max(0, _base_k + _reactive * SPRAY_TEMP_PER_REACTIVE - _disinf * SPRAY_TEMP_PER_DISINFECTANT);
+}
+
+// Pressure from bond count and Reactive, clamped to the min and max.
+function spray_pressure(_bonds, _reactive) {
+    var _p = SPRAY_PRESSURE_BASE
+           + _bonds * SPRAY_PRESSURE_PER_BOND
+           + _reactive * SPRAY_PRESSURE_PER_REACTIVE;
+    return clamp(_p, SPRAY_PRESSURE_MIN, SPRAY_PRESSURE_MAX);
+}
+
+
+
 function spray_profile_from_composition(_composition, _temperature_k) {
-    var _mode = composition_phase(_temperature_k);
     var _t = composition_evaluate(_composition);
+
+    // Effective temperature drives phase, ignition and everything below
+    var _temp_k = spray_effective_temperature(_temperature_k, _t);
+    var _mode = composition_phase(_temp_k);
 
     var _nodes = array_length(_composition.nodes);
     var _bonds = array_length(_composition.bonds);
@@ -222,40 +254,44 @@ function spray_profile_from_composition(_composition, _temperature_k) {
         _pierce += _composition.bonds[b].order - 1;
     }
 
-    var _reactive   = spray_trait(_t, "Reactive");
-    var _toxic      = spray_trait(_t, "Toxic");
+    var _reactive = spray_trait(_t, "Reactive");
+    var _toxic    = spray_trait(_t, "Toxic");
+
+    var _pressure = spray_pressure(_bonds, _reactive);
 
     var _cleanse = [];   // Disinfectant does nothing for now
 
     // Gas is weaker overall: every effect strength is scaled down.
-    var _fx = spray_effects_from_traits(_t, _temperature_k);
+    var _fx = spray_effects_from_traits(_t, _temp_k);
     if (_mode == "gas") {
         for (var f = 0; f < array_length(_fx); f++) {
             _fx[f].strength *= GAS_TRAIT_MULT;
         }
     }
 
-	// Lit Flammable: the gas burns off fast
+    // Lit Flammable: the gas burns off fast
     var _flam_raw = max(0, spray_trait(_t, "Flammable"));
-    var _lit = (_flam_raw > 0 && _temperature_k >= flam_ignition_k(_flam_raw));
+    var _lit = (_flam_raw > 0 && _temp_k >= flam_ignition_k(_flam_raw));
     var _gas_life = clamp(180 + 20 * _toxic, 60, 900);
-	var _gas_radius = clamp(16 + 2 * _toxic, 8, 120);
+    var _gas_radius = clamp(16 + 2 * _toxic, 8, 120);
     if (_lit) {
-		_gas_life = max(10, _gas_life * GAS_BURN_LIFE_MULT);
-		_gas_radius = max(32, _gas_radius * GAS_BURN_LIFE_MULT * 4)
-	}
+        _gas_life = max(10, _gas_life * GAS_BURN_LIFE_MULT);
+        _gas_radius = max(32, _gas_radius * GAS_BURN_LIFE_MULT * 4);
+    }
 
     return {
-        mode:        _mode,                                              // "gas" | "liquid" | "solid"
+        mode:        _mode,                                 // "gas" | "liquid" | "solid"
+        temperature_k: _temp_k,                             // effective temperature, for the HUD
+        pressure:    _pressure,                             // for the HUD
         color:       spray_color_for(_composition),
-        speed:       6,                                                  // px per frame, fixed
-        range:       clamp(120 - (2 * _reactive), 40, 400),                 // px, higher Reactive = shorter
-        spread:      clamp( _bonds, 5, 60),                       // half cone, degrees
-        droplets:    clamp(1 + floor(_nodes / 2), 1, 8),                 // per burst
+        speed:       4,//_pressure * SPRAY_SPEED_PER_PRESSURE,  // px per frame, from pressure
+        range:       clamp(120 - (2 * _reactive), 40, 400), // px, higher Reactive = shorter
+        spread:      clamp(_bonds, 5, 60),                  // half cone, degrees
+        droplets:    clamp(1 + floor(_nodes / 2), 1, 8),    // per burst
         pierce:      max(0, _pierce),
-        effects:     _fx,                                                // see Status.gml
+        effects:     _fx,                                   // see Status.gml
         cleanse:     _cleanse,
-        gas_radius:  _gas_radius,              // gas: final size, px
+        gas_radius:  _gas_radius,                           // gas: final size, px
         gas_life:    _gas_life
     };
 }

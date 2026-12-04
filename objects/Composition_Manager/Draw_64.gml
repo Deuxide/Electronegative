@@ -11,6 +11,7 @@ if (!variable_instance_exists(id, "atom_colors")) atom_colors = {};
 if (!variable_instance_exists(id, "atom_radii")) atom_radii = {};
 if (!variable_instance_exists(id, "temperature_k")) temperature_k = 300;   // Kelvin
 if (!variable_instance_exists(id, "vibe_atoms")) vibe_atoms = {};
+var _temp_now = is_undefined(spray_profile) ? temperature_k : spray_profile.temperature_k;
 
 // Empty composition: show a placeholder and stop
 if (array_length(composition.nodes) == 0) {
@@ -39,8 +40,8 @@ var _pad = 16;                   // padding inside the box
 var _box_x = 4;                  // box top-left corner
 var _box_y = 4;
 
-var _amp = log10(temperature_k / 90 + 1);   // vibration offset in GUI px (slight change with temperature)
-var _f = log10(temperature_k / 30 + 1);     // frequency multiplier (strong change with temperature)
+var _amp = log10(_temp_now / 90 + 1);  // vibration offset in GUI px (slight change with temperature)
+var _f = log10(_temp_now / 30 + 1);     // frequency multiplier (strong change with temperature)
 var _dt = delta_time / 1000000;             // seconds since last frame
 
 // Layout is in unscaled units, then scaled when drawing

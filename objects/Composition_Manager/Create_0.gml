@@ -7,7 +7,7 @@ randomise()
 _a = 0
 _b = 10
 
-temperature_k = 300
+temperature_k = SPRAY_BASE_TEMP_K;
 
 // Cached spray profile. Rebuilt when the composition or temperature changes.
 spray_profile = undefined;
