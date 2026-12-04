@@ -4,7 +4,9 @@ spd = 1
 sprintmult = 2
 
 hp = 10
+hp_max = hp
 stamina = 10
+stamina_max = stamina
 
 up = 0
 down = 0
