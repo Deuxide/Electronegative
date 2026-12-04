@@ -59,7 +59,7 @@ function hud_pressure(_profile, _temperature_k) {
 function hud_avg_damage(_profile) {
     for (var i = 0; i < array_length(_profile.effects); i++) {
         var _e = _profile.effects[i];
-        if (status_is_dot(_e.id)) return _e.strength;
+        if (status_is_dot(_e.id)) return _e.strength * 5;
     }
     return 0;
 }
@@ -149,8 +149,8 @@ function hud_draw() {
         hud_text(_tx, _ry + HUD_LINE_H, "Temp       " + string(_temp) + " K");
         hud_text(_tx, _ry + HUD_LINE_H * 2, "Avg dmg    -");
     } else {
-        hud_text(_tx, _ry, "Pressure   " + string_format(_profile.pressure, 1, 1));
-        hud_text(_tx, _ry + HUD_LINE_H, "Temp       " + string(floor(_profile.temperature_k)) + " K  (" + _profile.mode + ")");
+        hud_text(_tx, _ry, "Pressure    " + string_format(_profile.pressure, 1, 1));
+        hud_text(_tx, _ry + HUD_LINE_H, "Temp          " + string(floor(_profile.temperature_k)) + " K  (" + _profile.mode + ")");
         hud_text(_tx, _ry + HUD_LINE_H * 2, "Avg dmg    " + string_format(hud_avg_damage(_profile), 1, 1) + " /s");
     }
 

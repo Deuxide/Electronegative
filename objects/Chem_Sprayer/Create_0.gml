@@ -11,7 +11,7 @@ reload_seconds = function() {
     var _cm = instance_find(Composition_Manager, 0);
     var _profile = instance_exists(_cm) ? _cm.spray_profile : undefined;
     var _pressure = is_undefined(_profile) ? SPRAY_PRESSURE_BASE : _profile.pressure;
-    return SPRAY_RELOAD_BASE + _pressure / 5;
+    return SPRAY_RELOAD_BASE + _pressure / 20;
 };
 
 // Shot: read the cached profile from Composition_Manager, spend ammo, emit.

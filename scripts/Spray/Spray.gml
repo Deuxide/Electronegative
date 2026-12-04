@@ -36,9 +36,9 @@
 
 #macro SPRAY_BATCH_SQUARES  1000    // squares per primitive batch when drawing
 #macro GAS_TRAIT_MULT      0.75    // gas compositions: every effect strength is multiplied by this
-#macro FLAM_IGNITE_BASE_K    750    // a Flammable composition ignites at this temperature (K)
+#macro FLAM_IGNITE_BASE_K    550    // a Flammable composition ignites at this temperature (K)
 #macro FLAM_IGNITE_PER_POINT 10     // each Flammable point lowers the ignition temperature by this many K
-#macro FLAM_IGNITE_MIN_K     300    // ignition temperature never goes below this
+#macro FLAM_IGNITE_MIN_K     350    // ignition temperature never goes below this
 #macro GAS_BURN_LIFE_MULT    0.15   // gas life multiplier when Flammable is lit (ignition temp reached)
 
 // Weapon numbers from the composition (tuning)
