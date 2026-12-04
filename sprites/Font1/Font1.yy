@@ -34,8 +34,8 @@
   "nineSlice":null,
   "origin":0,
   "parent":{
-    "name":"UIX",
-    "path":"folders/UIX.yy",
+    "name":"Sprites",
+    "path":"folders/UIX/Sprites.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

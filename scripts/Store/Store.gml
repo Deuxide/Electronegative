@@ -38,7 +38,7 @@ global.gaseous_elements = [
 	], #FF8000, 1.39 ],
 
 	["S", "Sulfur", 2, 2.5, 5, [
-	    ["Flammable", 7],
+	    ["Flammable", 2],
 	    ["Toxic", 6]
 	], #FFFF30, 1.39 ],
 

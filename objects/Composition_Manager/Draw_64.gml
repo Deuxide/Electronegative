@@ -106,7 +106,7 @@ for (var i = 0; i < array_length(composition.nodes); i++) {
 }
 
 // ---- Transparent black box ----
-draw_set_alpha(0.5);
+draw_set_alpha(0.87);
 draw_set_color(c_black);
 draw_rectangle(_box_x, _box_y, _box_x + _box_w, _box_y + _box_h, false);
 draw_set_alpha(1);

@@ -21,7 +21,7 @@ if (sprite_index != noone) {
     if (_flashing) {
         // Additive pass brightens the sprite toward white, no shader needed
         gpu_set_blendmode(bm_add);
-        draw_sprite_ext(sprite_index, image_index, x, y, image_xscale, image_yscale, image_angle, c_white, 0.8);
+        draw_sprite_ext(sprite_index, image_index, x, y, image_xscale, image_yscale, image_angle, c_white, 1);
         gpu_set_blendmode(bm_normal);
     }
 } else {
@@ -40,7 +40,7 @@ for (var i = 0; i < array_length(dmg_pops); i++) {
     var _pop = dmg_pops[i];
     var _t = _pop.age / DMG_POP_LIFE;
     draw_set_alpha(1 - _t);
-    draw_sprite_number(Font1, _pop.val, x + DMG_POP_OFF_X, y - DMG_POP_OFF_Y - _t * DMG_POP_RISE, 0.5, 1);
+    draw_sprite_number(Font1, _pop.val * 5, x + DMG_POP_OFF_X, y - DMG_POP_OFF_Y - _t * DMG_POP_RISE, 0.5, 1);
 }
 draw_set_alpha(1);
 
