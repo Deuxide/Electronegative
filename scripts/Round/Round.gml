@@ -11,7 +11,7 @@
 #macro ROUND_CARD_H          230
 #macro ROUND_CARD_GAP        28
 #macro ROUND_CARD_PAD        12
-#macro ROUND_WAVE_BASE       20     // enemies in wave 1
+#macro ROUND_WAVE_BASE       15     // enemies in wave 1
 #macro ROUND_WAVE_STEP       10     // extra enemies per wave
 #macro ROUND_CHUNK_SIZE      5      // enemies that arrive at once
 #macro ROUND_CHUNK_MIN_T     600    // frames between chunks (10 s)
