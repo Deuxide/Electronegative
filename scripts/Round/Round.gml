@@ -11,6 +11,15 @@
 #macro ROUND_CARD_H          230
 #macro ROUND_CARD_GAP        28
 #macro ROUND_CARD_PAD        12
+#macro ROUND_BADGE_Y         12     // symbol badge: top edge, from the card top
+#macro ROUND_BADGE_SIZE      56     // symbol badge: square size
+#macro ROUND_NAME_Y          76     // element name, or upgrade title
+#macro ROUND_DIVIDER_Y       98     // thin line under the name
+#macro ROUND_TRAITS_Y        108    // first trait line, or the upgrade value
+#macro ROUND_COL_POS         make_colour_rgb(120, 230, 120)   // green: + traits and upgrade gains
+#macro ROUND_COL_NEG         make_colour_rgb(240, 95, 95)     // red: - traits
+#macro ROUND_COL_EDGE        make_colour_rgb(70, 70, 70)      // dividers
+#macro ROUND_COL_MUTED       make_colour_rgb(170, 170, 170)   // small secondary text
 #macro ROUND_WAVE_BASE       15     // enemies in wave 1
 #macro ROUND_WAVE_STEP       10     // extra enemies per wave
 #macro ROUND_CHUNK_SIZE      1      // enemies that arrive at once
@@ -98,23 +107,32 @@ function round_build_element_cards() {
 }
 
 // Trait lines for a card: a sign and the name, no values.
-// One sign for 10 points or less, two signs for more than 10.
+// One sign for 10 points or less, two signs for more than 10. Positive traits come first.
+// Each line is { str: "++Name", pos: true }.
 function round_trait_lines(_el) {
-    var _lines = [];
+    var _pos = [];
+    var _neg = [];
     var _traits = _el[5];
 
     for (var i = 0; i < array_length(_traits); i++) {
         var _val = _traits[i][1];
         if (_val == 0) continue;
 
-        var _mark = (_val > 0) ? "+" : "-";
+        var _is_pos = (_val > 0);
+        var _mark = _is_pos ? "+" : "-";
         var _count = (abs(_val) > 10) ? 2 : 1;
 
         var _str = "";
         repeat (_count) _str += _mark;
 
-        array_push(_lines, _str + _traits[i][0]);
+        var _line = { str: _str + _traits[i][0], pos: _is_pos };
+        if (_is_pos) array_push(_pos, _line);
+        else array_push(_neg, _line);
     }
+
+    var _lines = [];
+    for (var _p = 0; _p < array_length(_pos); _p++) array_push(_lines, _pos[_p]);
+    for (var _q = 0; _q < array_length(_neg); _q++) array_push(_lines, _neg[_q]);
     return _lines;
 }
 
@@ -149,23 +167,49 @@ function round_card_frame(_x, _y, _hot) {
     }
 }
 
-// Element card: symbol, name, trait lines.
+// Thin divider across the card, under the name or title.
+function round_draw_divider(_x, _y) {
+    draw_set_alpha(1);
+    draw_set_color(ROUND_COL_EDGE);
+    draw_line(_x + ROUND_CARD_PAD, _y, _x + ROUND_CARD_W - ROUND_CARD_PAD, _y);
+}
+
+// Square outline at the top of the card, centred. Holds the symbol or the upgrade sign.
+function round_draw_badge(_x, _y, _col) {
+    var _bx = _x + (ROUND_CARD_W - ROUND_BADGE_SIZE) / 2;
+    var _by = _y + ROUND_BADGE_Y;
+    draw_set_alpha(1);
+    draw_set_color(_col);
+    draw_rectangle(_bx, _by, _bx + ROUND_BADGE_SIZE, _by + ROUND_BADGE_SIZE, true);
+}
+
+// Element card: symbol in a badge outlined in the element's CPK colour, name, divider,
+// then the trait lines: green for +, red for -.
 function round_draw_element_card(_x, _y, _el, _hot) {
     round_card_frame(_x, _y, _hot);
 
+    var _cx = _x + ROUND_CARD_W / 2;
+
+    round_draw_badge(_x, _y, _el[6]);
     draw_set_color(c_white);
     draw_set_halign(fa_center);
-    draw_set_valign(fa_top);
+    draw_set_valign(fa_middle);
+    draw_text_transformed(_cx, _y + ROUND_BADGE_Y + ROUND_BADGE_SIZE / 2, _el[0], 3, 3, 0);
 
-    var _cx = _x + ROUND_CARD_W / 2;
-    draw_text_transformed(_cx, _y + ROUND_CARD_PAD, _el[0], 3, 3, 0);
-    draw_text(_cx, _y + 84, _el[1]);
+    draw_set_valign(fa_top);
+    draw_text(_cx, _y + ROUND_NAME_Y, _el[1]);
+    round_draw_divider(_x, _y + ROUND_DIVIDER_Y);
 
     draw_set_halign(fa_left);
     var _lines = round_trait_lines(_el);
-    for (var i = 0; i < array_length(_lines); i++) {
-        draw_text(_x + ROUND_CARD_PAD, _y + 116 + i * 16, _lines[i]);
+    var _n = array_length(_lines);
+    // Normal line spacing, packed tighter only if there are many traits
+    var _gap = (_n > 0) ? min(16, (ROUND_CARD_H - ROUND_TRAITS_Y - ROUND_CARD_PAD) / _n) : 16;
+    for (var i = 0; i < _n; i++) {
+        draw_set_color(_lines[i].pos ? ROUND_COL_POS : ROUND_COL_NEG);
+        draw_text(_x + ROUND_CARD_PAD, _y + ROUND_TRAITS_Y + i * _gap, _lines[i].str);
     }
+    draw_set_color(c_white);
 }
 
 function round_upgrade_title(_key) {
@@ -177,27 +221,52 @@ function round_upgrade_title(_key) {
     return "";
 }
 
-function round_upgrade_line(_key) {
+// The gain, as a big number: "+20", "+2", ...
+function round_upgrade_value(_key) {
     switch (_key) {
-        case "ammo":    return "+" + string(ROUND_UPGRADE_AMMO) + " max ammo";
-        case "health":  return "+" + string(ROUND_UPGRADE_HP) + " max HP";
-        case "stamina": return "+" + string(ROUND_UPGRADE_STA) + " max stamina";
+        case "ammo":    return "+" + string(ROUND_UPGRADE_AMMO);
+        case "health":  return "+" + string(ROUND_UPGRADE_HP);
+        case "stamina": return "+" + string(ROUND_UPGRADE_STA);
     }
     return "";
 }
 
-// Upgrade card: title, UPGRADE tag, what it adds.
+// What the gain is, under the number.
+function round_upgrade_label(_key) {
+    switch (_key) {
+        case "ammo":    return "max ammo";
+        case "health":  return "max HP";
+        case "stamina": return "max stamina";
+    }
+    return "";
+}
+
+// Upgrade card: green + badge, title, the gain in green, UPGRADE tag at the bottom.
 function round_draw_upgrade_card(_x, _y, _key, _hot) {
     round_card_frame(_x, _y, _hot);
 
-    draw_set_color(c_white);
-    draw_set_halign(fa_center);
-    draw_set_valign(fa_top);
-
     var _cx = _x + ROUND_CARD_W / 2;
-    draw_text_transformed(_cx, _y + ROUND_CARD_PAD, round_upgrade_title(_key), 2, 2, 0);
-    draw_text(_cx, _y + 84, "UPGRADE");
-    draw_text(_cx, _y + 116, round_upgrade_line(_key));
+
+    round_draw_badge(_x, _y, ROUND_COL_POS);
+    draw_set_color(ROUND_COL_POS);
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_text_transformed(_cx, _y + ROUND_BADGE_Y + ROUND_BADGE_SIZE / 2, "+", 3, 3, 0);
+
+    draw_set_valign(fa_top);
+    draw_set_color(c_white);
+    draw_text(_cx, _y + ROUND_NAME_Y, round_upgrade_title(_key));
+    round_draw_divider(_x, _y + ROUND_DIVIDER_Y);
+
+    draw_set_color(ROUND_COL_POS);
+    draw_text_transformed(_cx, _y + ROUND_TRAITS_Y, round_upgrade_value(_key), 2.5, 2.5, 0);
+
+    draw_set_color(c_white);
+    draw_text(_cx, _y + ROUND_TRAITS_Y + 44, round_upgrade_label(_key));
+
+    draw_set_color(ROUND_COL_MUTED);
+    draw_text(_cx, _y + ROUND_CARD_H - 24, "UPGRADE");
+    draw_set_color(c_white);
 }
 
 // Adds the element to the composition. Returns false if it didn't bond
