@@ -37,7 +37,17 @@ if (_cur_speed > spd) {
 }
 stamina = clamp(stamina, 0, stamina_max);
 
-move_and_collide(_spdx, _spdy, [Outer_walls, obj_bsp_wall, obj_bsp_wall_h]);
+// Knockback is added to the walk, then decays away over a few steps
+move_and_collide(_spdx + kb_x, _spdy + kb_y, [Outer_walls, obj_bsp_wall, obj_bsp_wall_h]);
+kb_x *= hit_kb_decay;
+kb_y *= hit_kb_decay;
+if (point_distance(0, 0, kb_x, kb_y) < 0.1) {
+    kb_x = 0;
+    kb_y = 0;
+}
+
+// White flash counts down here, not in Draw
+if (hit_flash > 0) hit_flash--;
 
 if (abs(_spdx) > 0 || abs(_spdy) > 0) {
     sprite_index = sprite_walk;

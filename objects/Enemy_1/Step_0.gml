@@ -10,7 +10,7 @@ var _p = instance_nearest(x, y, Player_Parent);
 if (state == "chase") {
     // In reach: one hit, then back off
     if (_p != noone && point_distance(x, y, _p.x, _p.y) <= melee_range) {
-        _p.hp -= melee_dmg;
+        _p.take_hit(melee_dmg, x, y);
         state = "retreat";
         melee_retreat = melee_retreat_frames;
         melee_moving = enemy_pick_backoff(path, x, y, _p.x, _p.y,

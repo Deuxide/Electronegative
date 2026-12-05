@@ -27,3 +27,19 @@ depth = 2
 
 vel_x = 0;
 vel_y = 0;
+
+// Hit reaction: an enemy calls take_hit(damage, from_x, from_y) to hurt the player
+hit_kb_force = 7;        // knockback speed in px per step, pushed away from the attacker
+hit_kb_decay = 0.8;      // share of the knockback speed kept each step
+hit_flash_frames = 8;    // frames of white flash after a hit
+kb_x = 0;                // current knockback speed
+kb_y = 0;
+hit_flash = 0;           // frames of white flash left
+
+take_hit = function(_dmg, _fx, _fy) {
+    hp -= _dmg;
+    var _dir = point_direction(_fx, _fy, x, y);   // away from the attacker
+    kb_x = lengthdir_x(hit_kb_force, _dir);
+    kb_y = lengthdir_y(hit_kb_force, _dir);
+    hit_flash = hit_flash_frames;
+};
