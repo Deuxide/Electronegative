@@ -28,3 +28,7 @@ wander_frames = 0;       // frames since the current wander started
 dmg_acc = 0;             // damage taken but not yet shown as a number
 dmg_timer = 0;           // frames since the last damage number
 dmg_pops = [];           // damage numbers on screen: { val, age }
+
+dying = false;           // true once hp hits 0: the enemy spins, then is removed
+dying_dir = 0;           // spin direction in degrees (-90 or 90)
+dying_frames = 0;        // frames since death started

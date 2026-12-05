@@ -1,6 +1,6 @@
 // ---- Effects: damage over time, timers, death ----
 var _hp_before = hp;
-status_update(id);
+if (!dying) status_update(id);   // no more damage-over-time once dead
 
 // ---- Damage numbers: collect damage, show it as a number every few frames ----
 dmg_acc += _hp_before - hp;
@@ -15,8 +15,18 @@ for (var i = array_length(dmg_pops) - 1; i >= 0; i--) {
     if (dmg_pops[i].age >= DMG_POP_LIFE) array_delete(dmg_pops, i, 1);
 }
 
-if (hp <= 0) {
-    instance_destroy();
+// ---- Death: the first frame at 0 hp starts the spin. Then the enemy is removed. ----
+if (hp <= 0 && !dying) {
+    dying = true;
+    dying_dir = choose(-90, 90);   // left or right, at random
+    dying_frames = 0;
+    path_end();
+    state = "dead";
+}
+if (dying) {
+    dying_frames++;
+    image_angle = dying_dir * min(1, dying_frames / DEATH_SPIN_FRAMES);
+    if (dying_frames >= DEATH_SPIN_FRAMES + DEATH_HOLD_FRAMES) instance_destroy();
     exit;
 }
 

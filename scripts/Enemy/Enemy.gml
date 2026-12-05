@@ -25,6 +25,9 @@
 #macro DMG_POP_OFF_X     4    // px right of the enemy's centre where the number starts
 #macro DMG_POP_OFF_Y     4    // px above the enemy's centre where the number starts
 
+#macro DEATH_SPIN_FRAMES   30   // frames a dying enemy takes to turn 90 degrees
+#macro DEATH_HOLD_FRAMES   20   // frames it stays turned before it is removed
+
 // Default traits. Children override fields in their own Create.
 function enemy_default_profile() {
     return {
