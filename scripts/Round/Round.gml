@@ -2,7 +2,7 @@
 // Round.gml : round helpers. The state lives in Round_Manager.
 // Flow: cards -> player spawns (first time only) -> WAVE N -> enemies in chunks
 //       -> wave cleared -> cards -> WAVE N+1 -> ...
-// Every 3 waves: enemy HP x1.5 from the next wave, and 2 upgrade cards join the cards.
+// Every 3 waves: enemy HP x1.5 from the next wave, and an upgrade screen (3 cards) comes before the element screen.
 // Every 6 waves: the room grows and a new floor is generated.
 // Timings are in frames (60 per second).
 // =====================================================================
@@ -14,8 +14,10 @@
 #macro ROUND_WAVE_BASE       15     // enemies in wave 1
 #macro ROUND_WAVE_STEP       10     // extra enemies per wave
 #macro ROUND_CHUNK_SIZE      1      // enemies that arrive at once
-#macro ROUND_CHUNK_MIN_T     60    // frames between chunks (10 s)
-#macro ROUND_CHUNK_MAX_T     300   // frames between chunks (20 s)
+#macro ROUND_CHUNK_MIN_T     60     // frames between chunks, low end of the range in wave 1 (1 s)
+#macro ROUND_CHUNK_MAX_T     300    // frames between chunks, high end of the range in wave 1 (5 s)
+#macro ROUND_CHUNK_SHRINK_T  48     // frames taken off both ends of the range each wave after wave 1 (0.8 s)
+#macro ROUND_CHUNK_FLOOR_T   30     // chunks are never closer together than this (0.5 s)
 #macro ROUND_INTRO_T         120    // frames the WAVE text stays up (2 s)
 #macro ROUND_INTRO_FADE_T    30     // the WAVE text fades out over its last frames
 #macro ROUND_FAIL_T          90     // frames the "no bond" note stays up
@@ -25,7 +27,7 @@
 #macro ROUND_HP_EVERY        3      // waves per enemy HP step
 #macro ROUND_HP_MULT         1.5    // enemy HP multiplier per step (compounds)
 
-#macro ROUND_UPGRADE_EVERY   3      // after these waves, the card screen gets 2 upgrade cards
+#macro ROUND_UPGRADE_EVERY   3      // after these waves, an upgrade screen (3 cards) comes before the element screen
 #macro ROUND_UPGRADE_AMMO    20     // max ammo added (current ammo rises by the same)
 #macro ROUND_UPGRADE_HP      2      // max HP added (current HP rises by the same)
 #macro ROUND_UPGRADE_STA     2      // max stamina added (current stamina rises by the same)
@@ -36,6 +38,15 @@
 // Enemies in a wave: 20 in wave 1, +10 every wave after.
 function round_wave_size(_wave) {
     return ROUND_WAVE_BASE + ROUND_WAVE_STEP * (_wave - 1);
+}
+
+// Frames until the next chunk in a wave. Wave 1 uses the range as set. Each wave after that
+// takes ROUND_CHUNK_SHRINK_T off both ends, and neither end goes below ROUND_CHUNK_FLOOR_T.
+function round_chunk_time(_wave) {
+    var _cut = (_wave - 1) * ROUND_CHUNK_SHRINK_T;
+    var _lo = max(ROUND_CHUNK_FLOOR_T, ROUND_CHUNK_MIN_T - _cut);
+    var _hi = max(ROUND_CHUNK_FLOOR_T, ROUND_CHUNK_MAX_T - _cut);
+    return irandom_range(_lo, _hi);
 }
 
 // Enemy HP for a wave: x1.5 every 3 waves.
@@ -64,24 +75,25 @@ function round_roll_elements(_n) {
     return _els;
 }
 
-// Card screen contents: 3 element cards, plus 2 different upgrade cards when _upgrades is true.
 // Each card is a struct: { type: "element", el: [...] } or { type: "upgrade", key: "ammo" | "health" | "stamina" }.
-function round_build_cards(_upgrades) {
-    var _cards = [];
 
+// Upgrade screen: all three upgrades, one card each.
+function round_build_upgrade_cards() {
+    var _cards = [];
+    var _keys = ["ammo", "health", "stamina"];
+    for (var i = 0; i < array_length(_keys); i++) {
+        array_push(_cards, { type: "upgrade", key: _keys[i] });
+    }
+    return _cards;
+}
+
+// Element screen: 3 random gaseous elements, one card each.
+function round_build_element_cards() {
+    var _cards = [];
     var _els = round_roll_elements(3);
     for (var i = 0; i < array_length(_els); i++) {
         array_push(_cards, { type: "element", el: _els[i] });
     }
-
-    if (_upgrades) {
-        var _keys = ["ammo", "health", "stamina"];
-        var _a = irandom(2);
-        var _b = (_a + irandom_range(1, 2)) % 3;   // always a different key from _a
-        array_push(_cards, { type: "upgrade", key: _keys[_a] });
-        array_push(_cards, { type: "upgrade", key: _keys[_b] });
-    }
-
     return _cards;
 }
 

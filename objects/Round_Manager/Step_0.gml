@@ -4,20 +4,23 @@ if (fail_t > 0) fail_t--;
 
 switch (phase) {
     case "cards":
-        // Upgrade cards join every ROUND_UPGRADE_EVERY waves (never before wave 1)
+        // Upgrade waves show the upgrade screen first (card_stage "upgrade"), then the element screen
         if (array_length(cards) == 0) {
-            cards = round_build_cards(wave > 0 && wave % ROUND_UPGRADE_EVERY == 0);
+            cards = (card_stage == "upgrade") ? round_build_upgrade_cards() : round_build_element_cards();
         }
 
         hover = round_card_at(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), array_length(cards));
 
         if (hover >= 0 && mouse_check_button_pressed(mb_left)) {
             var _card = cards[hover];
-            var _ok = (_card.type == "element")
-                ? round_bond_card(_card.el[0])
-                : round_apply_upgrade(_card.key);
-
-            if (_ok) {
+            if (_card.type == "upgrade") {
+                // Upgrade screen done: the element screen comes next, the wave does not start yet
+                if (round_apply_upgrade(_card.key)) {
+                    cards = [];
+                    hover = -1;
+                    card_stage = "element";
+                }
+            } else if (round_bond_card(_card.el[0])) {
                 cards = [];
                 hover = -1;
 
@@ -54,7 +57,7 @@ switch (phase) {
         if (spawned >= wave_size) {
             phase = "fight";
         } else {
-            timer = irandom_range(ROUND_CHUNK_MIN_T, ROUND_CHUNK_MAX_T);
+            timer = round_chunk_time(wave);
         }
         break;
 
@@ -85,6 +88,7 @@ switch (phase) {
 
             cards = [];
             hover = -1;
+            card_stage = (wave % ROUND_UPGRADE_EVERY == 0) ? "upgrade" : "element";
             phase = "cards";
         }
         break;
