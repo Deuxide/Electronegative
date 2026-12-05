@@ -1,11 +1,13 @@
 // Round flow state. Phases:
-//   "cards"    : pick one of 3 elements
+//   "cards"    : upgrade waves show 3 upgrades first, then 3 elements
+//                (the pre-game screen is 3 elements)
 //   "intro"    : "WAVE N" on screen
 //   "spawning" : enemies arrive in chunks
 //   "fight"    : wait for every enemy to die
 //   "gameover" : the player died
 phase = "cards";
 cards = [];
+card_stage = "element";   // "upgrade" (3 upgrade cards) or "element" (3 elements)
 hover = -1;          // card under the mouse, -1 for none
 fail_t = 0;          // frames left on the "no bond" note
 wave = 0;

@@ -7,14 +7,10 @@ draw_set_color(c_white);
 switch (phase) {
     case "cards":
         var _n = array_length(cards);
-        var _has_upgrades = false;
-        for (var i = 0; i < _n; i++) {
-            if (cards[i].type == "upgrade") _has_upgrades = true;
-        }
 
         draw_set_halign(fa_center);
         draw_set_valign(fa_bottom);
-        draw_text(_gw / 2, round_card_y() - 16, _has_upgrades ? "PICK ONE: ELEMENT OR UPGRADE" : "PICK AN ELEMENT");
+        draw_text(_gw / 2, round_card_y() - 16, card_stage == "upgrade" ? "PICK AN UPGRADE" : "PICK AN ELEMENT");
 
         for (var i = 0; i < _n; i++) {
             var _x = round_card_x(i, _n);
