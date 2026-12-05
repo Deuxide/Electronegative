@@ -80,6 +80,7 @@
     {"id":{"name":"s_8_Wall","path":"sprites/s_8_Wall/s_8_Wall.yy",},},
     {"id":{"name":"s_Chem_Sprayer","path":"sprites/s_Chem_Sprayer/s_Chem_Sprayer.yy",},},
     {"id":{"name":"s_Enemy_idle","path":"sprites/s_Enemy_idle/s_Enemy_idle.yy",},},
+    {"id":{"name":"s_Floor","path":"sprites/s_Floor/s_Floor.yy",},},
     {"id":{"name":"s_H_Wall","path":"sprites/s_H_Wall/s_H_Wall.yy",},},
     {"id":{"name":"s_Loot_1","path":"sprites/s_Loot_1/s_Loot_1.yy",},},
     {"id":{"name":"s_Player_idle","path":"sprites/s_Player_idle/s_Player_idle.yy",},},

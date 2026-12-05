@@ -208,13 +208,15 @@ function spray_effects_from_traits(_t, _temperature_k) {
 
     var _fx = [];
 
+    // Burning keeps the damage going for as long as the burn lasts (1 s per Flammable point)
+    var _burn_frames = _flam * STATUS_SEC;
     var _dmg_points = _flam + _corr + _tox;
     if (_dmg_points > 0) {
         array_push(_fx, {
             id: "dot",
             strength: status_dot_rate(_dmg_points),
-            frames: 60,
-            linger: (_tox > 0) ? 180 : 0      // Toxic makes the damage linger after gas
+            frames: max(60, _burn_frames),
+            linger: max((_tox > 0) ? 180 : 0, _burn_frames)   // Toxic and burning keep the damage going after gas
         });
     }
 	
