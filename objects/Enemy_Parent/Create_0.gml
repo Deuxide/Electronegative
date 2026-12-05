@@ -32,3 +32,6 @@ dmg_pops = [];           // damage numbers on screen: { val, age }
 dying = false;           // true once hp hits 0: the enemy spins, then is removed
 dying_dir = 0;           // spin direction in degrees (-90 or 90)
 dying_frames = 0;        // frames since death started
+
+kb_x = 0;                // current knockback speed (px per step)
+kb_y = 0;

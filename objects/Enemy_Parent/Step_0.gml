@@ -8,6 +8,9 @@ dmg_timer++;
 if (dmg_timer >= DMG_POP_FRAMES && dmg_acc >= 1) {
     array_push(dmg_pops, { val: floor(dmg_acc), age: 0 });
     dmg_acc -= floor(dmg_acc);
+    var _kd = random(360);             // random direction
+    kb_x = lengthdir_x(ENEMY_KB_FORCE, _kd);
+    kb_y = lengthdir_y(ENEMY_KB_FORCE, _kd);
     dmg_timer = 0;
 }
 for (var i = array_length(dmg_pops) - 1; i >= 0; i--) {
@@ -152,4 +155,19 @@ if (_plen > 0) {
     // Only move where the box still fits on the floor (no pushing into walls)
     if (enemy_box_open(_nx, y, sprite_index)) x = _nx;
     if (enemy_box_open(x, _ny, sprite_index)) y = _ny;
+}
+
+
+// ---- Knockback: pushed by kb_x / kb_y, stopped by walls, then decays away ----
+if (kb_x != 0 || kb_y != 0) {
+    var _kx = x + kb_x;
+    var _ky = y + kb_y;
+    if (enemy_box_open(_kx, y, sprite_index)) x = _kx; else kb_x = 0;
+    if (enemy_box_open(x, _ky, sprite_index)) y = _ky; else kb_y = 0;
+    kb_x *= ENEMY_KB_DECAY;
+    kb_y *= ENEMY_KB_DECAY;
+    if (point_distance(0, 0, kb_x, kb_y) < 0.05) {
+        kb_x = 0;
+        kb_y = 0;
+    }
 }

@@ -29,7 +29,7 @@ vel_x = 0;
 vel_y = 0;
 
 // Hit reaction: an enemy calls take_hit(damage, from_x, from_y) to hurt the player
-hit_kb_force = 3;        // knockback speed in px per step, pushed away from the attacker
+hit_kb_force = 4;        // knockback speed in px per step, pushed away from the attacker
 hit_kb_decay = 0.8;      // share of the knockback speed kept each step
 hit_flash_frames = 8;    // frames of white flash after a hit
 kb_x = 0;                // current knockback speed
