@@ -70,7 +70,7 @@ function spray_system_init() {
         global.spray_droplets = [];
         global.spray_gas = [];
         global.spray_blockers = [Outer_walls, obj_bsp_wall, obj_bsp_wall_h];
-        global.spray_enemy_obj = asset_get_index("obj_enemy"); // looked up once
+        global.spray_enemy_obj = asset_get_index("Enemy_Parent"); // parent index: every enemy type is hit
         global.spray_enemy_list = ds_list_create();            // reused by radius queries
     }
 }

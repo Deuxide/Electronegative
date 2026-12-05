@@ -49,7 +49,7 @@ switch (phase) {
         }
 
         var _count = min(ROUND_CHUNK_SIZE, wave_size - spawned);
-        spawned += round_spawn_chunk(obj_enemy, _count, round_enemy_hp(wave));
+        spawned += round_spawn_chunk(Enemy_1, _count, round_enemy_hp(wave));
 
         if (spawned >= wave_size) {
             phase = "fight";
@@ -70,7 +70,7 @@ switch (phase) {
 
         // Wave cleared: refill the player, grow the room on every ROUND_GROW_EVERY wave,
         // then back to the card screen
-        if (instance_number(obj_enemy) == 0) {
+        if (instance_number(Enemy_Parent) == 0) {
             if (instance_exists(_pl)) {
                 _pl.hp = _pl.hp_max;
                 _pl.stamina = _pl.stamina_max;

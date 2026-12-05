@@ -48,7 +48,7 @@ var _p = instance_nearest(x, y, Player_Parent);
 var _sees = !_burning && (_p != noone) && (point_distance(x, y, _p.x, _p.y) <= path_profile.aggro_range)
     && !status_has(id, "dazzle");   // dazzled enemies can't chase
 
-if (_sees && state != "chase") {
+if (_sees && state != "chase" && state != "retreat") {   // a child's back-off is not cut short
     state = "chase";
     path_end();
     path_timer = 0;
