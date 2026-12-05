@@ -176,16 +176,27 @@ function round_draw_divider(_x, _y) {
 
 // Square outline at the top of the card, centred. Holds the symbol or the upgrade sign.
 function round_draw_badge(_x, _y, _col) {
+	var _prev_font = draw_get_font();
+    draw_set_font(HUD_FONT);
+	
+	
     var _bx = _x + (ROUND_CARD_W - ROUND_BADGE_SIZE) / 2;
     var _by = _y + ROUND_BADGE_Y;
     draw_set_alpha(1);
     draw_set_color(_col);
     draw_rectangle(_bx, _by, _bx + ROUND_BADGE_SIZE, _by + ROUND_BADGE_SIZE, true);
+	
+	draw_set_font(_prev_font)
 }
 
 // Element card: symbol in a badge outlined in the element's CPK colour, name, divider,
 // then the trait lines: green for +, red for -.
+// Element card: symbol in a badge outlined in the element's CPK colour, name, divider,
+// then the trait lines: green for +, red for -.
 function round_draw_element_card(_x, _y, _el, _hot) {
+    var _prev_font = draw_get_font();
+    draw_set_font(HUD_FONT);
+
     round_card_frame(_x, _y, _hot);
 
     var _cx = _x + ROUND_CARD_W / 2;
@@ -209,7 +220,9 @@ function round_draw_element_card(_x, _y, _el, _hot) {
         draw_set_color(_lines[i].pos ? ROUND_COL_POS : ROUND_COL_NEG);
         draw_text(_x + ROUND_CARD_PAD, _y + ROUND_TRAITS_Y + i * _gap, _lines[i].str);
     }
+
     draw_set_color(c_white);
+    draw_set_font(_prev_font);
 }
 
 function round_upgrade_title(_key) {
@@ -242,7 +255,11 @@ function round_upgrade_label(_key) {
 }
 
 // Upgrade card: green + badge, title, the gain in green, UPGRADE tag at the bottom.
+// Upgrade card: green + badge, title, the gain in green, UPGRADE tag at the bottom.
 function round_draw_upgrade_card(_x, _y, _key, _hot) {
+    var _prev_font = draw_get_font();
+    draw_set_font(HUD_FONT);
+
     round_card_frame(_x, _y, _hot);
 
     var _cx = _x + ROUND_CARD_W / 2;
@@ -267,6 +284,7 @@ function round_draw_upgrade_card(_x, _y, _key, _hot) {
     draw_set_color(ROUND_COL_MUTED);
     draw_text(_cx, _y + ROUND_CARD_H - 24, "UPGRADE");
     draw_set_color(c_white);
+    draw_set_font(_prev_font);
 }
 
 // Adds the element to the composition. Returns false if it didn't bond
