@@ -4,12 +4,20 @@ if (fail_t > 0) fail_t--;
 
 switch (phase) {
     case "cards":
-        if (array_length(cards) == 0) cards = round_roll_cards();
+        // Upgrade cards join every ROUND_UPGRADE_EVERY waves (never before wave 1)
+        if (array_length(cards) == 0) {
+            cards = round_build_cards(wave > 0 && wave % ROUND_UPGRADE_EVERY == 0);
+        }
 
         hover = round_card_at(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), array_length(cards));
 
         if (hover >= 0 && mouse_check_button_pressed(mb_left)) {
-            if (round_bond_card(cards[hover][0])) {
+            var _card = cards[hover];
+            var _ok = (_card.type == "element")
+                ? round_bond_card(_card.el[0])
+                : round_apply_upgrade(_card.key);
+
+            if (_ok) {
                 cards = [];
                 hover = -1;
 
@@ -41,7 +49,7 @@ switch (phase) {
         }
 
         var _count = min(ROUND_CHUNK_SIZE, wave_size - spawned);
-        spawned += round_spawn_chunk(obj_enemy, _count);
+        spawned += round_spawn_chunk(obj_enemy, _count, round_enemy_hp(wave));
 
         if (spawned >= wave_size) {
             phase = "fight";
@@ -60,13 +68,21 @@ switch (phase) {
             break;
         }
 
-        // Wave cleared: refill the player, then back to the card screen
+        // Wave cleared: refill the player, grow the room on every ROUND_GROW_EVERY wave,
+        // then back to the card screen
         if (instance_number(obj_enemy) == 0) {
             if (instance_exists(_pl)) {
                 _pl.hp = _pl.hp_max;
                 _pl.stamina = _pl.stamina_max;
                 _pl.sprint_locked = false;
             }
+
+            if (wave % ROUND_GROW_EVERY == 0) {
+                round_grow_room();
+                round_rebuild_floor();
+                if (instance_exists(_pl)) round_move_player_to_start(_pl);
+            }
+
             cards = [];
             hover = -1;
             phase = "cards";

@@ -6,12 +6,24 @@ draw_set_color(c_white);
 
 switch (phase) {
     case "cards":
+        var _n = array_length(cards);
+        var _has_upgrades = false;
+        for (var i = 0; i < _n; i++) {
+            if (cards[i].type == "upgrade") _has_upgrades = true;
+        }
+
         draw_set_halign(fa_center);
         draw_set_valign(fa_bottom);
-        draw_text(_gw / 2, round_card_y() - 16, "PICK AN ELEMENT");
+        draw_text(_gw / 2, round_card_y() - 16, _has_upgrades ? "PICK ONE: ELEMENT OR UPGRADE" : "PICK AN ELEMENT");
 
-        for (var i = 0; i < array_length(cards); i++) {
-            round_draw_card(round_card_x(i), round_card_y(), cards[i], i == hover);
+        for (var i = 0; i < _n; i++) {
+            var _x = round_card_x(i, _n);
+            var _y = round_card_y();
+            if (cards[i].type == "element") {
+                round_draw_element_card(_x, _y, cards[i].el, i == hover);
+            } else {
+                round_draw_upgrade_card(_x, _y, cards[i].key, i == hover);
+            }
         }
 
         if (fail_t > 0) {
