@@ -29,7 +29,7 @@
 #macro DEATH_HOLD_FRAMES   20   // frames it stays turned before it is removed
 
 #macro ENEMY_KB_FORCE   2     // px per step of knockback when an enemy takes damage
-#macro ENEMY_KB_DECAY   0.7   // share of the knockback speed kept each step
+#macro ENEMY_KB_DECAY   0.65   // share of the knockback speed kept each step
 
 // Default traits. Children override fields in their own Create.
 function enemy_default_profile() {

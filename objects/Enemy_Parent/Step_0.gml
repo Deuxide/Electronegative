@@ -75,7 +75,7 @@ if (!_sees && state == "chase") {
 var _spd_now = _burning ? BURN_SPEED : spd * personality.speed_mult * status_slow_mult(id);   // burning: fixed speed
 
 // ---- Think and move ----
-var _kb_on = (kb_x != 0 || kb_y != 0);
+var _kb_on = (abs(kb_x) >= 0.1 || abs(kb_y) >= 0.1);
 if (_kb_on) {
     if (path_index != -1) path_end();
 } else if (state == "burn") {

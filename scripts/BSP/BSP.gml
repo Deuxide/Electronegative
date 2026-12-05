@@ -606,6 +606,30 @@ function bsp_append_list(dst, src) {
     }
 }
 
+
+// Gives each instance a random frame and freezes its animation.
+// Single-frame sprites always get frame 0.
+// Spawns one unscaled 8x8 instance per cell (no merging, no stretching),
+// so the texture keeps its native size. Each cell gets a random frame.
+function bsp_spawn_cells(grid, tile_value, obj_index, layer_name) {
+    var gw = ds_grid_width(grid);
+    var gh = ds_grid_height(grid);
+    var made = [];
+
+    for (var gy = 0; gy < gh; gy++) {
+        for (var gx = 0; gx < gw; gx++) {
+            if (grid[# gx, gy] != tile_value) continue;
+
+            var inst = instance_create_layer(gx * BSP_TILE, gy * BSP_TILE, layer_name, obj_index);
+            inst.image_speed = 0;
+            inst.image_index = irandom(sprite_get_number(inst.sprite_index) - 1);
+            array_push(made, inst);
+        }
+    }
+
+    return made;
+}
+
 // Generates a floor and spawns all its objects.
 // Returns { data, instances } or undefined. Pass it to bsp_unload_floor later.
 function bsp_load_floor(seed) {
@@ -614,8 +638,8 @@ function bsp_load_floor(seed) {
 
     var instances = [];
     bsp_append_list(instances, bsp_spawn_rects(data.grid, BSP_WALL, BSP_OBJ_WALL, BSP_LAYER, BSP_OBJ_WALL_H));
-    bsp_append_list(instances, bsp_spawn_rects(data.grid, BSP_FLOOR,    BSP_OBJ_FLOOR,    BSP_LAYER, undefined));
-    bsp_append_list(instances, bsp_spawn_rects(data.grid, BSP_CORRIDOR, BSP_OBJ_CORRIDOR, BSP_LAYER, undefined));
+    bsp_append_list(instances, bsp_spawn_cells(data.grid, BSP_FLOOR, BSP_OBJ_FLOOR, BSP_LAYER));
+    bsp_append_list(instances, bsp_spawn_cells(data.grid, BSP_CORRIDOR, BSP_OBJ_CORRIDOR, BSP_LAYER));
     bsp_append_list(instances, bsp_spawn_rects(data.grid, BSP_DOOR,     BSP_OBJ_DOOR,     BSP_LAYER, undefined));
 
     return { data: data, instances: instances };
