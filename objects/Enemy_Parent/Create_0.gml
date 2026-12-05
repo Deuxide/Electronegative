@@ -6,6 +6,9 @@ hp = 10;                 // enemies die at 0 hp (effects do the damage)
 status = [];             // active effects, see Status.gml
 armor = 0;              // base armor, weakened by corrode (nothing takes armor-reduced hits yet)
 attack = 1;             // base attack multiplier, weakened by corrode (enemies can't attack yet)
+weight = 1             // determine the knockback effect
+
+
 flash_timer = 0;        // frames of white flash left, set when hp drops
 hp_flash_ref = hp;       // hp at the last flash, so the flash waits for a real drop
 depth = 9;               // just under the player (10)
