@@ -7,7 +7,7 @@ if (!dying) {
     dmg_acc += max(0, _hp_before - hp);
     dmg_timer++;
     if (dmg_timer >= DMG_POP_FRAMES && dmg_acc >= 1) {
-        var _shown = floor(dmg_acc);          // whole damage only, the fraction carries over
+        var _shown = ceil(dmg_acc);          // whole damage only, the fraction carries over
         array_push(dmg_pops, { val: _shown, age: 0 });
         dmg_acc -= _shown;
         dmg_timer = 0;
@@ -75,7 +75,10 @@ if (!_sees && state == "chase") {
 var _spd_now = _burning ? BURN_SPEED : spd * personality.speed_mult * status_slow_mult(id);   // burning: fixed speed
 
 // ---- Think and move ----
-if (state == "burn") {
+var _kb_on = (kb_x != 0 || kb_y != 0);
+if (_kb_on) {
+    if (path_index != -1) path_end();
+} else if (state == "burn") {
     // A run ends when the path reaches its target. Pick the next run then, or when the timer runs out.
     var _moving = path_speed > 0 && path_position < 1;
     var _run_ended = burn_moving && !_moving;
@@ -154,19 +157,4 @@ if (_plen > 0) {
     // Only move where the box still fits on the floor (no pushing into walls)
     if (enemy_box_open(_nx, y, sprite_index)) x = _nx;
     if (enemy_box_open(x, _ny, sprite_index)) y = _ny;
-}
-
-
-// ---- Knockback: pushed by kb_x / kb_y, stopped by walls, then decays away ----
-if (kb_x != 0 || kb_y != 0) {
-    var _kx = x + kb_x;
-    var _ky = y + kb_y;
-    if (enemy_box_open(_kx, y, sprite_index)) x = _kx; else kb_x = 0;
-    if (enemy_box_open(x, _ky, sprite_index)) y = _ky; else kb_y = 0;
-    kb_x *= ENEMY_KB_DECAY;
-    kb_y *= ENEMY_KB_DECAY;
-    if (point_distance(0, 0, kb_x, kb_y) < 0.05) {
-        kb_x = 0;
-        kb_y = 0;
-    }
 }
