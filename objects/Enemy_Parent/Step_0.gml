@@ -1,6 +1,6 @@
 // ---- Effects: damage over time, timers, death ----
 var _hp_before = hp;
-if (!dying) status_update(id);   // no more damage-over-time once dead
+if (hp != 0) status_update(id);   // no more damage-over-time once dead
 
 // ---- Damage numbers: collect damage, show it as a number every few frames ----
 dmg_acc += _hp_before - hp;
@@ -8,9 +8,11 @@ dmg_timer++;
 if (dmg_timer >= DMG_POP_FRAMES && dmg_acc >= 1) {
     array_push(dmg_pops, { val: floor(dmg_acc), age: 0 });
     dmg_acc -= floor(dmg_acc);
+	
     var _kd = random(360);             // random direction
     kb_x = lengthdir_x(ENEMY_KB_FORCE, _kd);
     kb_y = lengthdir_y(ENEMY_KB_FORCE, _kd);
+	
     dmg_timer = 0;
 }
 for (var i = array_length(dmg_pops) - 1; i >= 0; i--) {
