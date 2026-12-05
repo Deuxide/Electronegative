@@ -2,9 +2,9 @@
   "$GMSprite":"v2",
   "%Name":"s_Chem_Sprayer",
   "bboxMode":0,
-  "bbox_bottom":16,
+  "bbox_bottom":20,
   "bbox_left":1,
-  "bbox_right":22,
+  "bbox_right":23,
   "bbox_top":9,
   "collisionKind":1,
   "collisionTolerance":0,
@@ -13,6 +13,17 @@
   "For3D":false,
   "frames":[
     {"$GMSpriteFrame":"v1","%Name":"9f507b20-1337-49d0-b2fc-e375c35ad12b","name":"9f507b20-1337-49d0-b2fc-e375c35ad12b","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"7db430c2-7ec1-4155-92f3-3019f9c6635d","name":"7db430c2-7ec1-4155-92f3-3019f9c6635d","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"7f4cf658-ae74-4af7-bb5b-493f97e5e7fa","name":"7f4cf658-ae74-4af7-bb5b-493f97e5e7fa","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"78309d7d-ed80-43e1-bf03-140ca5f4253e","name":"78309d7d-ed80-43e1-bf03-140ca5f4253e","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"30d57984-ea8f-445a-8668-3c1d2ad8d518","name":"30d57984-ea8f-445a-8668-3c1d2ad8d518","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"20f9c466-13d4-4e74-8889-4ae6a0d3ae32","name":"20f9c466-13d4-4e74-8889-4ae6a0d3ae32","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"720662dd-28f4-439b-b1e3-941f86a72560","name":"720662dd-28f4-439b-b1e3-941f86a72560","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"44dcedbe-ef8b-4c31-8da8-4764de938a39","name":"44dcedbe-ef8b-4c31-8da8-4764de938a39","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"2d70fdfb-c8c0-4b5f-816a-4e372f29258f","name":"2d70fdfb-c8c0-4b5f-816a-4e372f29258f","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"f76d875c-00a6-47da-a155-199a177da155","name":"f76d875c-00a6-47da-a155-199a177da155","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"a08a8d9a-8559-453d-b064-7d3d53d82d10","name":"a08a8d9a-8559-453d-b064-7d3d53d82d10","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"b618fa39-184f-4da2-9c09-44ce2ae10723","name":"b618fa39-184f-4da2-9c09-44ce2ae10723","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
@@ -49,7 +60,7 @@
     },
     "eventStubScript":null,
     "eventToFunction":{},
-    "length":1.0,
+    "length":12.0,
     "lockOrigin":false,
     "moments":{
       "$KeyframeStore<MomentsEventKeyframe>":"",
@@ -59,7 +70,7 @@
     },
     "name":"s_Chem_Sprayer",
     "playback":1,
-    "playbackSpeed":30.0,
+    "playbackSpeed":15.0,
     "playbackSpeedType":0,
     "resourceType":"GMSequence",
     "resourceVersion":"2.0",
@@ -71,6 +82,39 @@
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"9f507b20-1337-49d0-b2fc-e375c35ad12b","path":"sprites/s_Chem_Sprayer/s_Chem_Sprayer.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
               },"Disabled":false,"id":"fc19c42d-f7df-4ae9-b22e-b183330cb6de","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"7db430c2-7ec1-4155-92f3-3019f9c6635d","path":"sprites/s_Chem_Sprayer/s_Chem_Sprayer.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"5ed69c7c-76dd-4c82-b575-2e3e4b11d0d1","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"7f4cf658-ae74-4af7-bb5b-493f97e5e7fa","path":"sprites/s_Chem_Sprayer/s_Chem_Sprayer.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"06217352-f74e-49ae-a036-7f81c83d2008","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"78309d7d-ed80-43e1-bf03-140ca5f4253e","path":"sprites/s_Chem_Sprayer/s_Chem_Sprayer.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"0c541bd8-516b-4260-8509-20f140cd87e8","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"30d57984-ea8f-445a-8668-3c1d2ad8d518","path":"sprites/s_Chem_Sprayer/s_Chem_Sprayer.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"0f7817d6-2da7-42c3-9a6a-a074048af742","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"20f9c466-13d4-4e74-8889-4ae6a0d3ae32","path":"sprites/s_Chem_Sprayer/s_Chem_Sprayer.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"ec9d34ab-9a50-41dd-973d-c97ff9bb0973","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"720662dd-28f4-439b-b1e3-941f86a72560","path":"sprites/s_Chem_Sprayer/s_Chem_Sprayer.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"4a62c9ec-4c26-45a5-a8ff-1b794136fe5d","IsCreationKey":false,"Key":6.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"44dcedbe-ef8b-4c31-8da8-4764de938a39","path":"sprites/s_Chem_Sprayer/s_Chem_Sprayer.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"153ca9a0-be25-4d8f-8df6-53cbd6ed9494","IsCreationKey":false,"Key":7.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"2d70fdfb-c8c0-4b5f-816a-4e372f29258f","path":"sprites/s_Chem_Sprayer/s_Chem_Sprayer.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"569572e3-00b8-4dc2-9abc-66a3e9e1dc2c","IsCreationKey":false,"Key":8.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"f76d875c-00a6-47da-a155-199a177da155","path":"sprites/s_Chem_Sprayer/s_Chem_Sprayer.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"55459939-a7e4-4109-bed3-330fa1e00ca6","IsCreationKey":false,"Key":9.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"a08a8d9a-8559-453d-b064-7d3d53d82d10","path":"sprites/s_Chem_Sprayer/s_Chem_Sprayer.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"bd19c0f9-2e9c-4544-9f0a-27682a3775a6","IsCreationKey":false,"Key":10.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"b618fa39-184f-4da2-9c09-44ce2ae10723","path":"sprites/s_Chem_Sprayer/s_Chem_Sprayer.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"82cac58e-c81e-4ee2-82ab-42aa5e9ece69","IsCreationKey":false,"Key":11.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

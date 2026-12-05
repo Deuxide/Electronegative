@@ -22,7 +22,7 @@ switch (anim_phase) {
         break;
 
     case "hold":
-        image_index = 5;
+        image_index = 6;
         if (reload_timer <= anim_outro_at) {
             anim_phase = "outro";
         }

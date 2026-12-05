@@ -4,7 +4,7 @@ master = Player_1
 
 // Sprayer settings. Hold to spray.
 fire_hold = true
-cooldown = 4          // frames between bursts, tune this
+cooldown = 5          // frames between bursts, tune this
 
 // Reload animation. image_index is 0-based: user frame N = image_index N-1.
 // Driven by hand (image_speed stays 0), so timing doesn't depend on the sprite fps.
@@ -12,7 +12,8 @@ image_index = 0;          // frame 1, the idle frame
 image_speed = 0;
 anim_phase = "idle";      // "idle" | "intro" | "hold" | "outro"
 anim_step = 0.2;          // sprite frames per game step (0.2 = 12 frames per second at 60 fps)
-anim_outro_at = 30;       // start the outro this many reload frames before the end (0.5 s)
+anim_outro_at = 10;       // start the outro this many reload frames before the end (0.5 s)
+
 
 // Reload time in seconds: 3 s, plus 1 s per 10 pressure of the current composition
 reload_seconds = function() {
