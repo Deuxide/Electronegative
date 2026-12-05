@@ -1,19 +1,23 @@
 // ---- Effects: damage over time, timers, death ----
 var _hp_before = hp;
-if (hp != 0) status_update(id);   // no more damage-over-time once dead
+if (!dying) status_update(id);   // no more damage-over-time once dead
 
-// ---- Damage numbers: collect damage, show it as a number every few frames ----
-dmg_acc += _hp_before - hp;
-dmg_timer++;
-if (dmg_timer >= DMG_POP_FRAMES && dmg_acc >= 1) {
-    array_push(dmg_pops, { val: floor(dmg_acc), age: 0 });
-    dmg_acc -= floor(dmg_acc);
-	
-    var _kd = random(360);             // random direction
-    kb_x = lengthdir_x(ENEMY_KB_FORCE, _kd);
-    kb_y = lengthdir_y(ENEMY_KB_FORCE, _kd);
-	
-    dmg_timer = 0;
+// ---- Damage numbers and hit feedback (alive only): group damage into whole numbers ----
+if (!dying) {
+    dmg_acc += max(0, _hp_before - hp);
+    dmg_timer++;
+    if (dmg_timer >= DMG_POP_FRAMES && dmg_acc >= 1) {
+        var _shown = floor(dmg_acc);          // whole damage only, the fraction carries over
+        array_push(dmg_pops, { val: _shown, age: 0 });
+        dmg_acc -= _shown;
+        dmg_timer = 0;
+
+        // The number, the flash and the knockback all happen on the same frame
+        flash_timer = 6;
+        var _kd = random(360);
+        kb_x = lengthdir_x(ENEMY_KB_FORCE, _kd);
+        kb_y = lengthdir_y(ENEMY_KB_FORCE, _kd);
+    }
 }
 for (var i = array_length(dmg_pops) - 1; i >= 0; i--) {
     dmg_pops[i].age++;
@@ -33,13 +37,6 @@ if (dying) {
     image_angle = dying_dir * min(1, dying_frames / DEATH_SPIN_FRAMES);
     if (dying_frames >= DEATH_SPIN_FRAMES + DEATH_HOLD_FRAMES) instance_destroy();
     exit;
-}
-
-// Flash white when hp has dropped by at least 2 since the last flash.
-// Damage runs at 5-20 per second, so a higher threshold keeps burning enemies pulsing instead of flashing nonstop.
-if (hp <= hp_flash_ref - 2) {
-    flash_timer = 6;         // frames
-    hp_flash_ref = hp;
 }
 
 // ---- Erratic walking: burning or dazzled enemies run around, away from gas when possible.
