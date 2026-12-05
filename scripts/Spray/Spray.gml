@@ -28,6 +28,7 @@
 #macro SPRAY_GAS_FADE       0.3     // fraction of a gas particle's life spent fading out at the end
 #macro SPRAY_GAS_BOB        0.15    // gas size pulse, fraction of its size (0.15 = ±15%)
 #macro SPRAY_GAS_BOB_SPEED  2       // gas pulse speed, degrees per frame
+#macro SPRAY_GAS_ENEMY_DRAG 0.84     // gas speed multiplier per frame while touching an enemy (normal gas drag is 0.94)
 
 #macro SPRAY_NOISE_HUE      2       // max hue shift per droplet, 0-255 scale
 #macro SPRAY_NOISE_SV       0.05    // max saturation/brightness shift, 0-1
@@ -43,7 +44,7 @@
 
 // Weapon numbers from the composition (tuning)
 #macro SPRAY_BASE_TEMP_K  300   // fixed base temperature (K); Reactive and Disinfectant shift it
-#macro SPRAY_TEMP_PER_REACTIVE      20    // K added per Reactive point
+#macro SPRAY_TEMP_PER_REACTIVE      25    // K added per Reactive point
 #macro SPRAY_TEMP_PER_DISINFECTANT  0.5    // K removed per Disinfectant point
 #macro SPRAY_PRESSURE_BASE          10    // pressure with no bonds and no Reactive
 #macro SPRAY_PRESSURE_PER_BOND      1     // pressure added per bond
@@ -490,7 +491,7 @@ function spray_update() {
     var _has_enemy = (_enemy_obj != -1) && instance_exists(_enemy_obj);
 
     spray_update_droplets(_has_enemy, _enemy_obj);
-    spray_update_gas(_has_enemy);
+    spray_update_gas(_has_enemy, _enemy_obj);
 }
 
 
@@ -567,7 +568,15 @@ function spray_update_droplets(_has_enemy, _enemy_obj) {
 }
 
 
-function spray_update_gas(_has_enemy) {
+// True if the gas particle's square overlaps an enemy (bounding box).
+function spray_gas_touching_enemy(_g, _enemy_obj) {
+    return collision_rectangle(_g.x - _g.half, _g.y - _g.half,
+        _g.x + _g.half, _g.y + _g.half, _enemy_obj, false, true) != noone;
+}
+
+
+
+function spray_update_gas(_has_enemy, _enemy_obj) {
     var _total = array_length(global.spray_gas);
     if (_total == 0) return;
 
@@ -585,8 +594,12 @@ function spray_update_gas(_has_enemy) {
         _p.half = spray_gas_half(_p);
 
         if (_p.vx != 0 || _p.vy != 0) {
-            _p.vx *= SPRAY_GAS_DRAG;
-            _p.vy *= SPRAY_GAS_DRAG;
+            // Touching an enemy: slow down hard so the gas stays on it
+            var _touching = _has_enemy && spray_gas_touching_enemy(_p, _enemy_obj);
+            var _drag = _touching ? SPRAY_GAS_ENEMY_DRAG : SPRAY_GAS_DRAG;
+
+            _p.vx *= _drag;
+            _p.vy *= _drag;
 
             if (_p.vx * _p.vx + _p.vy * _p.vy < _min_sq) {
                 _p.vx = 0;     // at rest: no more wall checks

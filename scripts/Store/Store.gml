@@ -15,12 +15,14 @@ global.gaseous_elements = [
 	], #FFFFFF, 0.80 ],
 
 	["C", "Carbon", 4, 2.5, 1, [
-	    ["Flammable", -2]
+	    ["Flammable", -2],
+		["Reactive", 3]
 	], #909090, 1.30 ],
 
 	["N", "Nitrogen", 3, 3.0, 2, [
 	    ["Reactive", -4],
 		["Flammable", -2]
+		["Disinfectant", 5]
 	], #3050F8, 1.13 ],
 
 	["O", "Oxygen", 2, 3.5, 3, [
@@ -39,16 +41,16 @@ global.gaseous_elements = [
 
 	["S", "Sulfur", 2, 2.5, 5, [
 	    ["Flammable", 2],
-	    ["Toxic", 6]
+	    ["Toxic", 4]
 	], #FFFF30, 1.39 ],
 
 	["Cl", "Chlorine", 1, 3.0, 4, [
-	    ["Disinfectant", 5]
+	    ["Disinfectant", 8]
 	], #00FF00, 1.34 ],
 
 	["Br", "Bromine", 1, 2.8, 7, [
 	    ["Flammable", -3],
-	    ["Corrosive", 4]
+	    ["Corrosive", 5]
 	], #B22222, 1.44 ]
 ];
 

@@ -13,9 +13,9 @@
 #macro ROUND_CARD_PAD        12
 #macro ROUND_WAVE_BASE       15     // enemies in wave 1
 #macro ROUND_WAVE_STEP       10     // extra enemies per wave
-#macro ROUND_CHUNK_SIZE      5      // enemies that arrive at once
-#macro ROUND_CHUNK_MIN_T     600    // frames between chunks (10 s)
-#macro ROUND_CHUNK_MAX_T     1200   // frames between chunks (20 s)
+#macro ROUND_CHUNK_SIZE      1      // enemies that arrive at once
+#macro ROUND_CHUNK_MIN_T     60    // frames between chunks (10 s)
+#macro ROUND_CHUNK_MAX_T     300   // frames between chunks (20 s)
 #macro ROUND_INTRO_T         120    // frames the WAVE text stays up (2 s)
 #macro ROUND_INTRO_FADE_T    30     // the WAVE text fades out over its last frames
 #macro ROUND_FAIL_T          90     // frames the "no bond" note stays up
