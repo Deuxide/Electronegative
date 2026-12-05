@@ -21,7 +21,7 @@ global.gaseous_elements = [
 
 	["N", "Nitrogen", 3, 3.0, 2, [
 	    ["Reactive", -4],
-		["Flammable", -2]
+		["Flammable", -2],
 		["Disinfectant", 5]
 	], #3050F8, 1.13 ],
 
