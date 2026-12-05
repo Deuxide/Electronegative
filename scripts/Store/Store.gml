@@ -36,6 +36,7 @@ global.gaseous_elements = [
 	], #90E050, 1.07 ],
 
 	["P", "Phosphorus", 3, 2.1, 5, [
+		["Reactive", 2],
 	    ["Fluorescence", 15]
 	], #FF8000, 1.39 ],
 
