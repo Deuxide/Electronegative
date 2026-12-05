@@ -46,7 +46,7 @@
     {"id":{"name":"obj_bsp_floor","path":"objects/obj_bsp_floor/obj_bsp_floor.yy",},},
     {"id":{"name":"obj_bsp_wall_h","path":"objects/obj_bsp_wall_h/obj_bsp_wall_h.yy",},},
     {"id":{"name":"obj_bsp_wall","path":"objects/obj_bsp_wall/obj_bsp_wall.yy",},},
-    {"id":{"name":"obj_enemy","path":"objects/obj_enemy/obj_enemy.yy",},},
+    {"id":{"name":"Enemy_1","path":"objects/Enemy_1/Enemy_1.yy",},},
     {"id":{"name":"obj_spray_system","path":"objects/obj_spray_system/obj_spray_system.yy",},},
     {"id":{"name":"Outer_walls","path":"objects/Outer_walls/Outer_walls.yy",},},
     {"id":{"name":"Player_1","path":"objects/Player_1/Player_1.yy",},},

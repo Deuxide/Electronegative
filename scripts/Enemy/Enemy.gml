@@ -183,6 +183,23 @@ function enemy_pick_run(_path_id, _x, _y, _spd, _diag, _seek_chance = 0, _target
     return false;
 }
 
+// Starts a back-off: a path from (_x, _y) to a point about _dist px away from (_px, _py).
+// Tries a few directions around straight away, in case some are blocked. Any path already
+// running is stopped first, so a failed back-off leaves the enemy standing still.
+// Returns true if a route was found.
+function enemy_pick_backoff(_path_id, _x, _y, _px, _py, _spd, _diag, _dist) {
+    path_end();
+    var _away = point_direction(_px, _py, _x, _y);
+    var _spread = [0, -35, 35, -70, 70];
+    for (var i = 0; i < array_length(_spread); i++) {
+        var _a = _away + _spread[i];
+        var _tx = clamp(_x + lengthdir_x(_dist, _a), 0, room_width - 1);
+        var _ty = clamp(_y + lengthdir_y(_dist, _a), 0, room_height - 1);
+        if (enemy_path_to(_path_id, _x, _y, _tx, _ty, _spd, _diag)) return true;
+    }
+    return false;
+}
+
 // Picks a random tile near home that can be reached, and starts walking there. Returns true on success.
 function enemy_pick_wander(_path_id, _x, _y, _home_tx, _home_ty, _spd, _profile) {
     var _grid = path_get_grid();
