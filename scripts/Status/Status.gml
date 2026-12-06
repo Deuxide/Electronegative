@@ -155,6 +155,7 @@ function status_gas_contact(_enemy, _profile, _size_mult = 1) {
         var _str = _e.strength * _size_mult;
         status_apply(_enemy, _e.id, _str, STATUS_GAS_CONTACT + STATUS_GAS_MARGIN, _e.linger);
         status_set_strength(_enemy, _e.id, _str);
+        if (_e.id == "burn") _enemy.burn_tint = _profile.color;
     }
 
     status_cleanse(_enemy, _profile.cleanse);

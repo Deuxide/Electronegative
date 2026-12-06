@@ -480,6 +480,7 @@ function spray_on_hit(_enemy, _profile) {
     for (var i = 0; i < array_length(_profile.effects); i++) {
         var _e = _profile.effects[i];
         status_apply(_enemy, _e.id, _e.strength, _e.frames, 0);   // droplets don't linger
+        if (_e.id == "burn") _enemy.burn_tint = _profile.color;
     }
 
     status_cleanse(_enemy, _profile.cleanse);
