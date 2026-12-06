@@ -642,7 +642,7 @@ function bsp_roll_room_lights(rooms) {
         var _cx = (_r.x + _r.w * 0.5) * BSP_TILE + random_range(-0.25, 0.25) * _r.w * BSP_TILE;
         var _cy = (_r.y + _r.h * 0.5) * BSP_TILE + random_range(-0.25, 0.25) * _r.h * BSP_TILE;
         var _radius = random_range(100, 200);
-        var _intensity = random_range(0.25, 0.75);
+        var _intensity = random_range(0.25, 0.5);
 
         // 25% of room lights are red, the rest are warm white
         var _is_red = random(1) < 0.20;
