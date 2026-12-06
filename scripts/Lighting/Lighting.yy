@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"Lighting",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"Lighting",
+  "parent":{
+    "name":"Weapons",
+    "path":"folders/Weapons.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
