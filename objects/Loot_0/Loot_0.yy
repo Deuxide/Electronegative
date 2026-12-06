@@ -11,7 +11,10 @@
     "name":"Collectibles",
     "path":"folders/Players/Collectibles.yy",
   },
-  "parentObjectId":null,
+  "parentObjectId":{
+    "name":"Loot_Parent",
+    "path":"objects/Loot_Parent/Loot_Parent.yy",
+  },
   "persistent":false,
   "physicsAngularDamping":0.1,
   "physicsDensity":0.5,

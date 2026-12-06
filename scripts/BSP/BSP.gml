@@ -646,6 +646,7 @@ function bsp_spawn_cells(grid, tile_value, obj_index, layer_name) {
 #macro BSP_LOOT_0_MAX       10
 #macro BSP_LOOT_1_MIN       0           // Loot_1 per room (min..max)
 #macro BSP_LOOT_1_MAX       3
+#macro BSP_LOOT_SELECT_DIST 10          // px from player to loot before its selection box shows
 
 // Distance in tiles from a room cell to the nearest room wall.
 // 0 = touching the wall.
