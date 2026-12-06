@@ -22,8 +22,8 @@
 #macro LIGHT_BLOOM_SCALE      0.25    // bloom buffers, fraction of the window size
 #macro LIGHT_SHADOW_REACH     2000    // how far shadow volumes reach, world px
 #macro LIGHT_SHADOW_SOFT      6       // penumbra width, world px (0 = hard shadows)
-#macro LIGHT_AO_RADIUS        10      // ambient occlusion spread, world px
-#macro LIGHT_AO_STRENGTH      0.6     // how far lit floor darkens next to walls (0 = off)
+#macro LIGHT_AO_RADIUS        4      // ambient occlusion spread, world px
+#macro LIGHT_AO_STRENGTH      0.8     // how far lit floor darkens next to walls (0 = off)
 #macro LIGHT_MAX_SHADOWED     9999999999999      // shadowed lights per frame (each costs one occlusion pass)
 #macro LIGHT_BLOOM_THRESHOLD  0.6     // lit brightness above this blooms
 #macro LIGHT_BLOOM_STRENGTH   0.8
@@ -31,7 +31,7 @@
 
 // Player: torch (a cone that points at the mouse) and a small halo
 #macro LIGHT_TORCH_RADIUS     200     // world px
-#macro LIGHT_TORCH_SOFT       45      // distance where the light has dropped to half
+#macro LIGHT_TORCH_SOFT       100      // distance where the light has dropped to half
 #macro LIGHT_TORCH_FOV        90      // degrees
 #macro LIGHT_TORCH_STR        1.0
 #macro LIGHT_HALO_RADIUS      34
