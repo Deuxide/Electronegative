@@ -84,6 +84,7 @@
     {"id":{"name":"shd_lt_falloff","path":"shaders/shd_lt_falloff/shd_lt_falloff.yy",},},
     {"id":{"name":"shd_lt_occ","path":"shaders/shd_lt_occ/shd_lt_occ.yy",},},
     {"id":{"name":"snd_breaker","path":"sounds/snd_breaker/snd_breaker.yy",},},
+    {"id":{"name":"snd_footstep","path":"sounds/snd_footstep/snd_footstep.yy",},},
     {"id":{"name":"snd_hit_1","path":"sounds/snd_hit_1/snd_hit_1.yy",},},
     {"id":{"name":"snd_ignite","path":"sounds/snd_ignite/snd_ignite.yy",},},
     {"id":{"name":"snd_spray_loop","path":"sounds/snd_spray_loop/snd_spray_loop.yy",},},

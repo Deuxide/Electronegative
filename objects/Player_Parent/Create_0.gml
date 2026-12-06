@@ -23,8 +23,6 @@ sprite_walk = noone;
 
 depth = 2
 
-
-
 vel_x = 0;
 vel_y = 0;
 
