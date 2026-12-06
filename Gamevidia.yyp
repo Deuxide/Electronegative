@@ -66,7 +66,7 @@
     {"id":{"name":"UIX_Manager","path":"objects/UIX_Manager/UIX_Manager.yy",},},
     {"id":{"name":"Weapon_Parent","path":"objects/Weapon_Parent/Weapon_Parent.yy",},},
     {"id":{"name":"ParticleSystem1","path":"particles/ParticleSystem1/ParticleSystem1.yy",},},
-    {"id":{"name":"Main_Menu","path":"rooms/Main_Menu/Main_Menu.yy",},},
+    {"id":{"name":"Game","path":"rooms/Game/Game.yy",},},
     {"id":{"name":"BSP","path":"scripts/BSP/BSP.yy",},},
     {"id":{"name":"Composition","path":"scripts/Composition/Composition.yy",},},
     {"id":{"name":"Enemy","path":"scripts/Enemy/Enemy.yy",},},
@@ -108,7 +108,7 @@
   "resourceType":"GMProject",
   "resourceVersion":"2.0",
   "RoomOrderNodes":[
-    {"roomId":{"name":"Main_Menu","path":"rooms/Main_Menu/Main_Menu.yy",},},
+    {"roomId":{"name":"Game","path":"rooms/Game/Game.yy",},},
   ],
   "templateType":"game",
   "TextureGroups":[
