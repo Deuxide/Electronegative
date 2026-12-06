@@ -23,13 +23,14 @@ sprite_walk = noone;
 
 depth = 2
 
-
+// 4-slot inventory, used by holding the slot key 1-4 (see Inventory.gml)
+inv_init(id);
 
 vel_x = 0;
 vel_y = 0;
 
 // Hit reaction: an enemy calls take_hit(damage, from_x, from_y) to hurt the player
-hit_kb_force = 7;        // knockback speed in px per step, pushed away from the attacker
+hit_kb_force = 4;        // knockback speed in px per step, pushed away from the attacker
 hit_kb_decay = 0.8;      // share of the knockback speed kept each step
 hit_flash_frames = 8;    // frames of white flash after a hit
 kb_x = 0;                // current knockback speed
@@ -42,4 +43,5 @@ take_hit = function(_dmg, _fx, _fy) {
     kb_x = lengthdir_x(hit_kb_force, _dir);
     kb_y = lengthdir_y(hit_kb_force, _dir);
     hit_flash = hit_flash_frames;
+    sfx_play_on(self, SFX_PLAYER_HIT, 1, 3);
 };

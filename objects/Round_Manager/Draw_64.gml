@@ -40,7 +40,7 @@ switch (phase) {
         draw_set_halign(fa_center);
         draw_set_valign(fa_middle);
         draw_text_transformed(_gw / 2, _gh / 2 - 20, "GAME OVER", 4, 4, 0);
-        draw_text(_gw / 2, _gh / 2 + 40, "ENTER to restart");
+        draw_text(_gw / 2, _gh / 2 + 40, "ENTER TO RESTART");
         break;
 }
 

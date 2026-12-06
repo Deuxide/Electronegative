@@ -606,6 +606,184 @@ function bsp_append_list(dst, src) {
     }
 }
 
+
+// Gives each instance a random frame and freezes its animation.
+// Single-frame sprites always get frame 0.
+// Spawns one unscaled 8x8 instance per cell (no merging, no stretching),
+// so the texture keeps its native size. Each cell gets a random frame.
+function bsp_spawn_cells(grid, tile_value, obj_index, layer_name) {
+    var gw = ds_grid_width(grid);
+    var gh = ds_grid_height(grid);
+    var made = [];
+
+    for (var gy = 0; gy < gh; gy++) {
+        for (var gx = 0; gx < gw; gx++) {
+            if (grid[# gx, gy] != tile_value) continue;
+
+            var inst = instance_create_layer(gx * BSP_TILE, gy * BSP_TILE, layer_name, obj_index);
+            inst.image_speed = 0;
+            inst.image_index = irandom(sprite_get_number(inst.sprite_index) - 1);
+            array_push(made, inst);
+        }
+    }
+
+    return made;
+}
+
+// =====================================================================
+// Loot
+// Loot_0 (8x8) and Loot_1 (16x16) are placed only inside rooms, on tiles
+// next to a wall. Room middles are never used. Loot keeps clear of doorways
+// so no entrance gets blocked.
+// =====================================================================
+#macro BSP_OBJ_LOOT_0        Loot_0
+#macro BSP_OBJ_LOOT_1        Loot_1
+#macro BSP_LOOT_0_SIZE       1           // tiles per side (8 px)
+#macro BSP_LOOT_1_SIZE       2           // tiles per side (16 px)
+#macro BSP_LOOT_WALL_DIST    1           // every tile of a loot piece must be within this many tiles of a wall
+#macro BSP_LOOT_DOOR_CLEAR   3           // tiles kept free around each doorway
+#macro BSP_LOOT_0_MIN       2           // Loot_0 per room (min..max)
+#macro BSP_LOOT_0_MAX       10
+#macro BSP_LOOT_1_MIN       0           // Loot_1 per room (min..max)
+#macro BSP_LOOT_1_MAX       3
+#macro BSP_LOOT_SELECT_DIST 10          // px from player to loot before its selection box shows
+#macro BSP_LOOT_TOP_CLEAR   1           // empty rows under the top wall: horizontal wall sprites spill down into the first room row
+
+// Distance in tiles from a room cell to the nearest room wall.
+// 0 = touching the wall.
+function bsp_loot_edge_dist(r, gx, gy) {
+    return min(gx - r.x, r.x + r.w - 1 - gx, gy - r.y, r.y + r.h - 1 - gy);
+}
+
+// True if a square piece of s tiles anchored at (gx, gy) can go here:
+// it stays off the top wall's spill row, every tile is near a wall, and the
+// piece stays clear of all doorways.
+function bsp_loot_fits(r, gx, gy, s, doors) {
+    if (gy < r.y + BSP_LOOT_TOP_CLEAR) return false;
+
+    for (var dx = 0; dx < s; dx++) {
+        for (var dy = 0; dy < s; dy++) {
+            if (bsp_loot_edge_dist(r, gx + dx, gy + dy) > BSP_LOOT_WALL_DIST) return false;
+        }
+    }
+
+    for (var i = 0; i < array_length(doors); i++) {
+        var d = doors[i];
+        if (gx < d.x + d.w + BSP_LOOT_DOOR_CLEAR && gx + s > d.x - BSP_LOOT_DOOR_CLEAR
+         && gy < d.y + d.h + BSP_LOOT_DOOR_CLEAR && gy + s > d.y - BSP_LOOT_DOOR_CLEAR) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function bsp_loot_area_free(occ, gx, gy, s) {
+    for (var dx = 0; dx < s; dx++) {
+        for (var dy = 0; dy < s; dy++) {
+            if (occ[# gx + dx, gy + dy]) return false;
+        }
+    }
+    return true;
+}
+
+function bsp_loot_mark(occ, gx, gy, s) {
+    for (var dx = 0; dx < s; dx++) {
+        for (var dy = 0; dy < s; dy++) {
+            occ[# gx + dx, gy + dy] = true;
+        }
+    }
+}
+
+// Places up to `count` pieces of size s in one room. Candidates are picked at
+// random and skipped if they now overlap an earlier piece.
+function bsp_loot_fill_room(r, s, count, obj, occ, doors, layer_name, out) {
+    var cands = [];
+    for (var gy = r.y; gy <= r.y + r.h - s; gy++) {
+        for (var gx = r.x; gx <= r.x + r.w - s; gx++) {
+            if (bsp_loot_fits(r, gx, gy, s, doors)) array_push(cands, { x: gx, y: gy });
+        }
+    }
+
+    var placed = 0;
+    while (placed < count && array_length(cands) > 0) {
+        var pick = irandom(array_length(cands) - 1);
+        var c = cands[pick];
+        array_delete(cands, pick, 1);
+
+        if (!bsp_loot_area_free(occ, c.x, c.y, s)) continue;
+
+        bsp_loot_mark(occ, c.x, c.y, s);
+        array_push(out, instance_create_layer(c.x * BSP_TILE, c.y * BSP_TILE, layer_name, obj));
+        placed++;
+    }
+}
+
+// The loot piece closest to the player, if it is within BSP_LOOT_SELECT_DIST px.
+// Returns noone when no loot is in range. Used by the loot Draw event so that
+// only one selection box shows at a time.
+function bsp_loot_closest() {
+    var _best = noone;
+    var _best_d = BSP_LOOT_SELECT_DIST;
+    with (Loot_Parent) {
+        var _d = distance_to_object(Player_1);
+        if (_d <= _best_d) {
+            _best_d = _d;
+            _best = id;
+        }
+    }
+    return _best;
+}
+
+// Spawns loot in every room of a generated floor. Returns the instances.
+function bsp_spawn_loot(data) {
+    var out = [];
+    var occ = ds_grid_create(BSP_MAP_W, BSP_MAP_H);
+    ds_grid_clear(occ, false);
+
+    for (var i = 0; i < array_length(data.rooms); i++) {
+        var r = data.rooms[i];
+        // Big pieces go first, since they need more free space
+        bsp_loot_fill_room(r, BSP_LOOT_1_SIZE, irandom_range(BSP_LOOT_1_MIN, BSP_LOOT_1_MAX),
+            BSP_OBJ_LOOT_1, occ, data.doors, BSP_LAYER, out);
+        bsp_loot_fill_room(r, BSP_LOOT_0_SIZE, irandom_range(BSP_LOOT_0_MIN, BSP_LOOT_0_MAX),
+            BSP_OBJ_LOOT_0, occ, data.doors, BSP_LAYER, out);
+    }
+
+    ds_grid_destroy(occ);
+    return out;
+}
+
+// Each room has a X% chance of a light near its middle (a quarter of the room
+// either way). Returns the lights as light_make structs.
+function bsp_roll_room_lights(rooms) {
+    var _chance = random_range(0.5, 0.8);
+    var _out = [];
+    for (var i = 0; i < array_length(rooms); i++) {
+        if (random(1) >= _chance) continue;
+
+        var _r = rooms[i];
+        var _cx = (_r.x + _r.w * 0.5) * BSP_TILE + random_range(-0.25, 0.25) * _r.w * BSP_TILE;
+        var _cy = (_r.y + _r.h * 0.5) * BSP_TILE + random_range(-0.25, 0.25) * _r.h * BSP_TILE;
+        var _radius = random_range(100, 200);
+        var _intensity = random_range(0.25, 0.6);
+
+        // 25% of room lights are red, the rest are warm white
+        var _is_red = random(1) < 0.10;
+        var _g_col = _is_red ? 0.1 : 0.95;
+        var _b_col = _is_red ? 0.1 : 0.85;
+
+        array_push(_out, light_make(_cx, _cy, _radius, _radius * 0.4,
+            1.0, _g_col, _b_col, _intensity, 0, 360, true));
+    }
+    return _out;
+}
+
+// New room light layout for the current floor (called at the start of every wave)
+function bsp_reroll_room_lights(_floor) {
+	sfx_play(snd_breaker);
+    _floor.room_lights = bsp_roll_room_lights(_floor.data.rooms);
+}
+
 // Generates a floor and spawns all its objects.
 // Returns { data, instances } or undefined. Pass it to bsp_unload_floor later.
 function bsp_load_floor(seed) {
@@ -614,11 +792,14 @@ function bsp_load_floor(seed) {
 
     var instances = [];
     bsp_append_list(instances, bsp_spawn_rects(data.grid, BSP_WALL, BSP_OBJ_WALL, BSP_LAYER, BSP_OBJ_WALL_H));
-    bsp_append_list(instances, bsp_spawn_rects(data.grid, BSP_FLOOR,    BSP_OBJ_FLOOR,    BSP_LAYER, undefined));
-    bsp_append_list(instances, bsp_spawn_rects(data.grid, BSP_CORRIDOR, BSP_OBJ_CORRIDOR, BSP_LAYER, undefined));
+    bsp_append_list(instances, bsp_spawn_cells(data.grid, BSP_FLOOR, BSP_OBJ_FLOOR, BSP_LAYER));
+    bsp_append_list(instances, bsp_spawn_cells(data.grid, BSP_CORRIDOR, BSP_OBJ_CORRIDOR, BSP_LAYER));
     bsp_append_list(instances, bsp_spawn_rects(data.grid, BSP_DOOR,     BSP_OBJ_DOOR,     BSP_LAYER, undefined));
+    bsp_append_list(instances, bsp_spawn_loot(data));
 
-    return { data: data, instances: instances };
+    var room_lights = bsp_roll_room_lights(data.rooms);
+
+    return { data: data, instances: instances, room_lights: room_lights };
 }
 
 function bsp_unload_floor(loaded) {

@@ -1,30 +1,54 @@
+// ---- Footsteps while walking (a dying enemy stops) ----
+sfx_footstep_tick(id, !dying);
+
 // ---- Effects: damage over time, timers, death ----
 var _hp_before = hp;
-status_update(id);
+if (!dying) status_update(id);   // no more damage-over-time once dead
 
-// ---- Damage numbers: collect damage, show it as a number every few frames ----
-dmg_acc += _hp_before - hp;
-dmg_timer++;
-if (dmg_timer >= DMG_POP_FRAMES && dmg_acc >= 1) {
-    array_push(dmg_pops, { val: floor(dmg_acc), age: 0 });
-    dmg_acc -= floor(dmg_acc);
-    dmg_timer = 0;
+// ---- Damage numbers and hit feedback (alive only): group damage into whole numbers ----
+if (!dying) {
+    dmg_acc += max(0, _hp_before - hp);
+    dmg_timer++;
+    if (dmg_timer >= DMG_POP_FRAMES && dmg_acc >= 1) {
+        var _shown = ceil(dmg_acc);          // whole damage only, the fraction carries over
+        array_push(dmg_pops, { val: _shown, age: 0 });
+        dmg_acc -= _shown;
+        dmg_timer = 0;
+
+        // The number, the flash, the knockback and the hit sound all happen on the same frame
+        flash_timer = 6;
+        var _kd = random(360);
+        kb_x = lengthdir_x(ENEMY_KB_FORCE / weight, _kd);
+        kb_y = lengthdir_y(ENEMY_KB_FORCE / weight, _kd);
+        sfx_play_on(id, SFX_ENEMY_HIT, 0.8, sfx_hit_pitch(_shown));
+    }
 }
 for (var i = array_length(dmg_pops) - 1; i >= 0; i--) {
     dmg_pops[i].age++;
     if (dmg_pops[i].age >= DMG_POP_LIFE) array_delete(dmg_pops, i, 1);
 }
 
-if (hp <= 0) {
-    instance_destroy();
-    exit;
-}
+// ---- Death: the first frame at 0 hp starts the spin. Then the enemy is removed. ----
+if (hp <= 0 && !dying) {
+    dying = true;
+    dying_dir = choose(-90, 90);   // left or right, at random
+    dying_frames = 0;
+    path_end();
+    state = "dead";
 
-// Flash white when hp has dropped by at least 2 since the last flash.
-// Damage runs at 5-20 per second, so a higher threshold keeps burning enemies pulsing instead of flashing nonstop.
-if (hp <= hp_flash_ref - 2) {
-    flash_timer = 6;         // frames
-    hp_flash_ref = hp;
+    // Small chance to drop a syringe where the enemy fell
+    if (random(1) < DROP_SYRINGE_CHANCE) {
+        instance_create_layer(x, y, BSP_LAYER, Syringe_Hp);
+    }
+}
+if (dying) {
+    dying_frames++;
+    image_angle = dying_dir * min(1, dying_frames / DEATH_SPIN_FRAMES);
+    // Spin, hold, then fade out, then remove
+    var _fade_start = DEATH_SPIN_FRAMES + DEATH_HOLD_FRAMES;
+    image_alpha = 1 - clamp((dying_frames - _fade_start) / DEATH_FADE_FRAMES, 0, 1);
+    if (dying_frames >= _fade_start + DEATH_FADE_FRAMES) instance_destroy();
+    exit;
 }
 
 // ---- Erratic walking: burning or dazzled enemies run around, away from gas when possible.
@@ -63,7 +87,10 @@ if (!_sees && state == "chase") {
 var _spd_now = _burning ? BURN_SPEED : spd * personality.speed_mult * status_slow_mult(id);   // burning: fixed speed
 
 // ---- Think and move ----
-if (state == "burn") {
+var _kb_on = (abs(kb_x) >= ENEMY_KB_MOVE || abs(kb_y) >= ENEMY_KB_MOVE);
+if (_kb_on) {
+    if (path_index != -1) path_end();
+} else if (state == "burn") {
     // A run ends when the path reaches its target. Pick the next run then, or when the timer runs out.
     var _moving = path_speed > 0 && path_position < 1;
     var _run_ended = burn_moving && !_moving;

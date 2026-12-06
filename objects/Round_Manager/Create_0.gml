@@ -19,6 +19,9 @@ player_spawned = false;
 // Starts the next wave: count it and show the WAVE text
 round_start_wave = function() {
     wave++;
+    // New lamp layout for every wave
+    var _ctl = instance_find(obj_bsp_controller, 0);
+    if (_ctl != noone && _ctl.current_floor != undefined) bsp_reroll_room_lights(_ctl.current_floor);
     wave_size = round_wave_size(wave);
     spawned = 0;
     timer = ROUND_INTRO_T;

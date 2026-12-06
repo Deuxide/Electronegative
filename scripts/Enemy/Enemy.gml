@@ -25,6 +25,14 @@
 #macro DMG_POP_OFF_X     4    // px right of the enemy's centre where the number starts
 #macro DMG_POP_OFF_Y     4    // px above the enemy's centre where the number starts
 
+#macro DEATH_SPIN_FRAMES   30   // frames a dying enemy takes to turn 90 degrees
+#macro DEATH_HOLD_FRAMES   20   // frames it stays turned before it fades
+#macro DEATH_FADE_FRAMES   30   // frames it takes to fade out before it is removed
+
+#macro ENEMY_KB_FORCE   1.5     // px per step of knockback when an enemy takes damage
+#macro ENEMY_KB_DECAY   0.7   // share of the knockback speed kept each step
+#macro ENEMY_KB_MOVE    0.9 // what counts as moving
+
 // Default traits. Children override fields in their own Create.
 function enemy_default_profile() {
     return {

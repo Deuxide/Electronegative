@@ -9,6 +9,7 @@ path_profile.repath_frames = 15;
 path_profile.allow_diagonal = true;
 
 spd = 1;
+weight = 1;
 
 // Melee: walk up, hit the player once, back off, come back and hit again.
 melee_dmg = 1;              // hp taken from the player per hit

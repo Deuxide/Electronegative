@@ -28,7 +28,7 @@
 #macro SPRAY_GAS_FADE       0.3     // fraction of a gas particle's life spent fading out at the end
 #macro SPRAY_GAS_BOB        0.15    // gas size pulse, fraction of its size (0.15 = ±15%)
 #macro SPRAY_GAS_BOB_SPEED  2       // gas pulse speed, degrees per frame
-#macro SPRAY_GAS_ENEMY_DRAG 0.84     // gas speed multiplier per frame while touching an enemy (normal gas drag is 0.94)
+#macro SPRAY_GAS_ENEMY_DRAG 0.5     // gas speed multiplier per frame while touching an enemy (normal gas drag is 0.94)
 
 #macro SPRAY_NOISE_HUE      2       // max hue shift per droplet, 0-255 scale
 #macro SPRAY_NOISE_SV       0.05    // max saturation/brightness shift, 0-1
@@ -37,14 +37,14 @@
 
 #macro SPRAY_BATCH_SQUARES  1000    // squares per primitive batch when drawing
 #macro GAS_TRAIT_MULT      0.75    // gas compositions: every effect strength is multiplied by this
-#macro FLAM_IGNITE_BASE_K    550    // a Flammable composition ignites at this temperature (K)
+#macro FLAM_IGNITE_BASE_K    750    // a Flammable composition ignites at this temperature (K)
 #macro FLAM_IGNITE_PER_POINT 10     // each Flammable point lowers the ignition temperature by this many K
-#macro FLAM_IGNITE_MIN_K     350    // ignition temperature never goes below this
+#macro FLAM_IGNITE_MIN_K     400    // ignition temperature never goes below this
 #macro GAS_BURN_LIFE_MULT    0.15   // gas life multiplier when Flammable is lit (ignition temp reached)
 
 // Weapon numbers from the composition (tuning)
 #macro SPRAY_BASE_TEMP_K  300   // fixed base temperature (K); Reactive and Disinfectant shift it
-#macro SPRAY_TEMP_PER_REACTIVE      25    // K added per Reactive point
+#macro SPRAY_TEMP_PER_REACTIVE      15    // K added per Reactive point
 #macro SPRAY_TEMP_PER_DISINFECTANT  0.5    // K removed per Disinfectant point
 #macro SPRAY_PRESSURE_BASE          10    // pressure with no bonds and no Reactive
 #macro SPRAY_PRESSURE_PER_BOND      1     // pressure added per bond
@@ -70,7 +70,7 @@ function spray_system_init() {
     if (!variable_global_exists("spray_droplets")) {
         global.spray_droplets = [];
         global.spray_gas = [];
-        global.spray_blockers = [Outer_walls, obj_bsp_wall, obj_bsp_wall_h];
+        global.spray_blockers = [obj_bsp_wall, obj_bsp_wall_h];
         global.spray_enemy_obj = asset_get_index("Enemy_Parent"); // parent index: every enemy type is hit
         global.spray_enemy_list = ds_list_create();            // reused by radius queries
     }
@@ -208,13 +208,15 @@ function spray_effects_from_traits(_t, _temperature_k) {
 
     var _fx = [];
 
+    // Burning keeps the damage going for as long as the burn lasts (1 s per Flammable point)
+    var _burn_frames = _flam * STATUS_SEC;
     var _dmg_points = _flam + _corr + _tox;
     if (_dmg_points > 0) {
         array_push(_fx, {
             id: "dot",
             strength: status_dot_rate(_dmg_points),
-            frames: 60,
-            linger: (_tox > 0) ? 180 : 0      // Toxic makes the damage linger after gas
+            frames: max(60, _burn_frames),
+            linger: max((_tox > 0) ? 180 : 0, _burn_frames)   // Toxic and burning keep the damage going after gas
         });
     }
 	
@@ -285,12 +287,15 @@ function spray_profile_from_composition(_composition, _temperature_k) {
         _gas_radius = max(32, _gas_radius * GAS_BURN_LIFE_MULT * 4);
     }
 
+    var _color = spray_color_for(_composition);
+    var _fluo = max(0, spray_trait(_t, "Fluorescence"));
+
     return {
         mode:        _mode,                                 // "gas" | "liquid" | "solid"
         temperature_k: _temp_k,                             // effective temperature, for the HUD
         pressure:    _pressure,                             // for the HUD
-        color:       spray_color_for(_composition),
-        speed:      7 * log10(_pressure - 7),  // px per frame, from pressure
+        color:       _color,
+        speed:      6 * log10(_pressure - 7),  // px per frame, from pressure
         range:       clamp(120 - (2 * _reactive), 40, 400), // px, higher Reactive = shorter
         spread:      clamp(_bonds, 5, 60),                  // half cone, degrees
         droplets:    clamp(1 + floor(_nodes / 2), 1, 8),    // per burst
@@ -298,7 +303,10 @@ function spray_profile_from_composition(_composition, _temperature_k) {
         effects:     _fx,                                   // see Status.gml
         cleanse:     _cleanse,
         gas_radius:  _gas_radius,                           // gas: final size, px
-        gas_life:    _gas_life
+        gas_life:    _gas_life,
+        fluorescence: _fluo,                                // gas: glows when > 0 (Lighting.gml)
+        lit:         _lit,                                  // gas: ignited, glows bigger and orange
+        glow_on:     (_fluo > 0) || _lit                    // gas particles emit light
     };
 }
 
@@ -472,6 +480,7 @@ function spray_on_hit(_enemy, _profile) {
     for (var i = 0; i < array_length(_profile.effects); i++) {
         var _e = _profile.effects[i];
         status_apply(_enemy, _e.id, _e.strength, _e.frames, 0);   // droplets don't linger
+        if (_e.id == "burn") _enemy.burn_tint = _profile.color;
     }
 
     status_cleanse(_enemy, _profile.cleanse);

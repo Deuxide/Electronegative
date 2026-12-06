@@ -1,3 +1,5 @@
+sfx_footstep_tick(id, true);   // footsteps while moving
+
 var _up = keyboard_check(up);
 var _down = keyboard_check(down);
 var _left = keyboard_check(left);
@@ -38,7 +40,7 @@ if (_cur_speed > spd) {
 stamina = clamp(stamina, 0, stamina_max);
 
 // Knockback is added to the walk, then decays away over a few steps
-move_and_collide(_spdx + kb_x, _spdy + kb_y, [Outer_walls, obj_bsp_wall, obj_bsp_wall_h]);
+move_and_collide(_spdx + kb_x, _spdy + kb_y, [obj_bsp_wall, obj_bsp_wall_h, Loot_1]);
 kb_x *= hit_kb_decay;
 kb_y *= hit_kb_decay;
 if (point_distance(0, 0, kb_x, kb_y) < 0.1) {
@@ -48,6 +50,13 @@ if (point_distance(0, 0, kb_x, kb_y) < 0.1) {
 
 // White flash counts down here, not in Draw
 if (hit_flash > 0) hit_flash--;
+
+// Inventory: hold a slot key to use its item, and walk over a syringe to pick it up
+inv_update(id);
+var _syringe = instance_place(x, y, Syringe_Hp);
+if (_syringe != noone && inv_add(id, "syringe")) {
+    instance_destroy(_syringe);
+}
 
 if (abs(_spdx) > 0 || abs(_spdy) > 0) {
     sprite_index = sprite_walk;
