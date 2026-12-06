@@ -18,6 +18,10 @@
 #macro SFX_FOOTSTEP_GAIN       0.5            // volume of the footstep loop (0 to 1)
 #macro SFX_FOOTSTEP_MIN_MOVE   0.1            // px moved in one step to count as walking
 #macro SFX_FOOTSTEP_STOP_FRAMES 3             // frames standing still before the loop stops
+#macro SFX_FOOTSTEP_PITCH_MIN   0.8           // pitch of the footstep loop at slow movement
+#macro SFX_FOOTSTEP_PITCH_MAX   1.5           // pitch of the footstep loop at full speed
+#macro SFX_FOOTSTEP_SPEED_REF   2.0           // px moved per step for the top pitch (about sprint speed)
+#macro SFX_FOOTSTEP_PITCH_SMOOTH 0.2          // how quickly the pitch follows the speed (0 to 1)
 #macro SFX_SPRAY_PITCH_MIN   0.7     // pitch at the lowest spray pressure
 #macro SFX_SPRAY_PITCH_MAX   1.6     // pitch at the highest spray pressure
 #macro SFX_SPRAY_STOP_FRAMES 6       // frames without a shot before the spray loop stops
@@ -151,14 +155,21 @@ function sfx_footstep_tick(_inst, _can_walk) {
         _inst.fs_last_x = _inst.x;
         _inst.fs_last_y = _inst.y;
         _inst.fs_timer = 0;
+        _inst.fs_pitch = SFX_FOOTSTEP_PITCH_MIN;
     }
 
-    var _moved = point_distance(_inst.x, _inst.y, _inst.fs_last_x, _inst.fs_last_y) > SFX_FOOTSTEP_MIN_MOVE;
+    var _dist = point_distance(_inst.x, _inst.y, _inst.fs_last_x, _inst.fs_last_y);   // px moved this step = speed
+    var _moved = _dist > SFX_FOOTSTEP_MIN_MOVE;
     _inst.fs_last_x = _inst.x;
     _inst.fs_last_y = _inst.y;
 
     if (_can_walk && _moved) {
         _inst.fs_timer = SFX_FOOTSTEP_STOP_FRAMES;
+
+        // Faster movement, faster steps: the pitch follows the speed, eased to avoid jitter
+        var _t = clamp(_dist / SFX_FOOTSTEP_SPEED_REF, 0, 1);
+        var _target = lerp(SFX_FOOTSTEP_PITCH_MIN, SFX_FOOTSTEP_PITCH_MAX, _t);
+        _inst.fs_pitch = lerp(_inst.fs_pitch, _target, SFX_FOOTSTEP_PITCH_SMOOTH);
 
         var _em = sfx_emitter_get(_inst);
         audio_emitter_position(_em, _inst.x, _inst.y, 0);
@@ -167,6 +178,7 @@ function sfx_footstep_tick(_inst, _can_walk) {
             _inst.footstep_loop = audio_play_sound_on(_em, SFX_FOOTSTEP, true, 3);
             audio_sound_gain(_inst.footstep_loop, SFX_FOOTSTEP_GAIN, 0);
         }
+        audio_sound_pitch(_inst.footstep_loop, _inst.fs_pitch);
     } else if (_inst.fs_timer > 0) {
         _inst.fs_timer--;
     } else {
