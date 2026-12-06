@@ -67,8 +67,10 @@ function sfx_emitter_free(_inst) {
 }
 
 // Where positioned sounds are heard from. Call once per frame, after the camera moves.
+// The orientation is set explicitly so left and right match the screen (+x is right).
 function sfx_set_listener(_x, _y) {
     audio_listener_position(_x, _y, 0);
+    audio_listener_orientation(0, 0, -1, 0, 1, 0);   // facing into the screen, up = +y
 }
 
 // Pitch for a hit: bigger damage gives a higher pitch, with a random change so repeated hits aren't identical.

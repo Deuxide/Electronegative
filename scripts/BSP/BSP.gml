@@ -657,6 +657,7 @@ function bsp_roll_room_lights(rooms) {
 
 // New room light layout for the current floor (called at the start of every wave)
 function bsp_reroll_room_lights(_floor) {
+	sfx_play(snd_breaker);
     _floor.room_lights = bsp_roll_room_lights(_floor.data.rooms);
 }
 

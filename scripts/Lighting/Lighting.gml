@@ -30,9 +30,9 @@
 #macro LIGHT_MAX_BRIGHTNESS   0.7     // 1 = full sprite colour at the brightest spot, lower = never fully lit
 
 // Player: torch (a cone that points at the mouse) and a small halo
-#macro LIGHT_TORCH_RADIUS     140     // world px
+#macro LIGHT_TORCH_RADIUS     180     // world px
 #macro LIGHT_TORCH_SOFT       60      // distance where the light has dropped to half
-#macro LIGHT_TORCH_FOV        90      // degrees
+#macro LIGHT_TORCH_FOV        75      // degrees
 #macro LIGHT_TORCH_STR        0.5
 #macro LIGHT_HALO_RADIUS      48
 #macro LIGHT_HALO_SOFT        12
