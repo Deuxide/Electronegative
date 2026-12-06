@@ -33,7 +33,10 @@ switch (phase) {
         draw_set_halign(fa_center);
         draw_set_valign(fa_middle);
         draw_set_alpha(clamp(timer / ROUND_INTRO_FADE_T, 0, 1));
-        draw_text_transformed(_gw / 2, _gh / 2, "WAVE " + string(wave), 4, 4, 0);
+        var _wave_font = draw_get_font();
+        draw_set_font(HUD_FONT);
+        draw_text_transformed(_gw / 2, _gh / 2, string_upper("WAVE " + string(wave)), 4, 4, 0);
+        draw_set_font(_wave_font);
         break;
 
     case "gameover":
