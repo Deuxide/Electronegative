@@ -214,16 +214,29 @@ function light_system_free() {
 // Walls: shadow volumes and the wall mask
 // ---------------------------------------------------------------------
 
+
+function light_wall_list() {
+    var _list = [];
+    var _types = [obj_bsp_wall, obj_bsp_wall_h];
+    for (var t = 0; t < array_length(_types); t++) {
+        var _n = instance_number(_types[t]);
+        for (var i = 0; i < _n; i++) {
+            array_push(_list, instance_find(_types[t], i));
+        }
+    }
+    return _list;
+}
+
 // Rebuilds the wall buffers when the set of wall instances changes.
 // Walls are stretched rectangles, so their bounding boxes are the shape.
 function light_refresh_walls() {
-    // `with` changes scope, so the accumulator must be a global, not a local var
-    global.lt_key_acc = 0;
-    with (obj_bsp_wall)   global.lt_key_acc = (global.lt_key_acc * 31 + id) mod 1000003;
-    with (obj_bsp_wall_h) global.lt_key_acc = (global.lt_key_acc * 31 + id) mod 1000003;
-    with (Outer_walls)    global.lt_key_acc = (global.lt_key_acc * 31 + id) mod 1000003;
+    var _walls = light_wall_list();
+    var _key = array_length(_walls);
+    for (var i = 0; i < array_length(_walls); i++) {
+        var _w = _walls[i];
+        _key = (_key * 31 + _w.bbox_left * 7 + _w.bbox_top * 13 + _w.bbox_right * 17 + _w.bbox_bottom * 19) mod 1000003;
+    }
 
-    var _key = global.lt_key_acc;
     if (_key == global.lt_wall_key) return;
     global.lt_wall_key = _key;
     light_rebuild_walls();
@@ -239,9 +252,11 @@ function light_rebuild_walls() {
     vertex_begin(global.lt_vb_occ, global.lt_vf_occ);
     vertex_begin(global.lt_vb_fill, global.lt_vf_fill);
 
-    with (obj_bsp_wall)   light_add_wall(bbox_left, bbox_top, bbox_right + 1, bbox_bottom + 1);
-    with (obj_bsp_wall_h) light_add_wall(bbox_left, bbox_top, bbox_right + 1, bbox_bottom + 1);
-    with (Outer_walls)    light_add_wall(bbox_left, bbox_top, bbox_right + 1, bbox_bottom + 1);
+    var _walls = light_wall_list();
+    for (var i = 0; i < array_length(_walls); i++) {
+        var _w = _walls[i];
+        light_add_wall(_w.bbox_left, _w.bbox_top, _w.bbox_right + 1, _w.bbox_bottom + 1);
+    }
 
     vertex_end(global.lt_vb_occ);
     vertex_end(global.lt_vb_fill);
@@ -311,8 +326,10 @@ function light_system_update() {
         0, 360, true));
 
     // Burning enemies: an orange light, and a glow on the enemy
-    with (Enemy_Parent) {
-        if (status_has(id, "burn")) light_gather_enemy(id);
+    var _n = instance_number(Enemy_Parent);
+    for (var i = 0; i < _n; i++) {
+        var _e = instance_find(Enemy_Parent, i);
+        if (status_has(_e, "burn")) light_gather_enemy(_e);
     }
 }
 
