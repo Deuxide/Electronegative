@@ -60,7 +60,7 @@ global.gaseous_elements = [
 
 #region Solid Elements
 
-global.solid_elements = [
+global.solid_elements = [ // TS WILL NOT BE USED FOR LIKE A MONTH
 
     ["Li", "Lithium", 1, 0.2, [
         ["Reactive", 10]
@@ -69,33 +69,4 @@ global.solid_elements = [
 ];
 
 #endregion
-
-#region Traits
-
-global.trait_definitions = {
-	
-    Flammable: {
-        apply: function(_value, _stats) {
-
-        }
-    },
-
-    Acidic: {
-        apply: function(_value, _stats) {
-
-        }
-    },
-
-    Corrosive: {
-        apply: function(_value, _stats) {
-
-        }
-    }
-	
-};
-
-
-
-#endregion
-
 }
