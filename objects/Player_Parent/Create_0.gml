@@ -23,6 +23,9 @@ sprite_walk = noone;
 
 depth = 2
 
+// 4-slot inventory, used by holding the slot key 1-4 (see Inventory.gml)
+inv_init(id);
+
 vel_x = 0;
 vel_y = 0;
 

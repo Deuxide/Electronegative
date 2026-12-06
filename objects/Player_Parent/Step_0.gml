@@ -51,6 +51,13 @@ if (point_distance(0, 0, kb_x, kb_y) < 0.1) {
 // White flash counts down here, not in Draw
 if (hit_flash > 0) hit_flash--;
 
+// Inventory: hold a slot key to use its item, and walk over a syringe to pick it up
+inv_update(id);
+var _syringe = instance_place(x, y, Syringe_Hp);
+if (_syringe != noone && inv_add(id, "syringe")) {
+    instance_destroy(_syringe);
+}
+
 if (abs(_spdx) > 0 || abs(_spdy) > 0) {
     sprite_index = sprite_walk;
 } else {

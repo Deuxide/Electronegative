@@ -35,6 +35,11 @@ if (hp <= 0 && !dying) {
     dying_frames = 0;
     path_end();
     state = "dead";
+
+    // Small chance to drop a syringe where the enemy fell
+    if (random(1) < DROP_SYRINGE_CHANCE) {
+        instance_create_layer(x, y, BSP_LAYER, Syringe_Hp);
+    }
 }
 if (dying) {
     dying_frames++;

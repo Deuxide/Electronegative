@@ -71,6 +71,7 @@
     {"id":{"name":"Composition","path":"scripts/Composition/Composition.yy",},},
     {"id":{"name":"Enemy","path":"scripts/Enemy/Enemy.yy",},},
     {"id":{"name":"HUD","path":"scripts/HUD/HUD.yy",},},
+    {"id":{"name":"Inventory","path":"scripts/Inventory/Inventory.yy",},},
     {"id":{"name":"Lighting","path":"scripts/Lighting/Lighting.yy",},},
     {"id":{"name":"Pathfinding","path":"scripts/Pathfinding/Pathfinding.yy",},},
     {"id":{"name":"Round","path":"scripts/Round/Round.yy",},},

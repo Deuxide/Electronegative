@@ -72,6 +72,46 @@ function hud_reload_bar(_x, _y, _progress) {
 }
 
 
+#macro HUD_INV_SLOT_W  64
+#macro HUD_INV_SLOT_H  48
+#macro HUD_INV_GAP     6
+
+// Inventory: the INV_SLOTS slots in the bottom-right corner. Each slot shows its
+// key number. A filled slot also shows its item and count. A slot being held
+// fills from the left, so the player can see the one-second hold.
+function hud_inventory(_p) {
+    var _gw = display_get_gui_width();
+    var _gh = display_get_gui_height();
+    var _row_w = INV_SLOTS * HUD_INV_SLOT_W + (INV_SLOTS - 1) * HUD_INV_GAP;
+    var _x0 = _gw - HUD_MARGIN - _row_w;
+    var _y0 = _gh - HUD_MARGIN - HUD_INV_SLOT_H;
+
+    for (var i = 0; i < INV_SLOTS; i++) {
+        var _sx = _x0 + i * (HUD_INV_SLOT_W + HUD_INV_GAP);
+        hud_panel(_sx, _y0, HUD_INV_SLOT_W, HUD_INV_SLOT_H);
+        hud_text(_sx + 4, _y0 + 2, string(i + 1), c_silver);
+
+        var _s = _p.inv_slots[i];
+        if (_s != undefined) {
+            var _spr = inv_item_sprite(_s.item);
+            var _sc = 2;
+            draw_sprite_ext(_spr, 0,
+                _sx + 8 + sprite_get_xoffset(_spr) * _sc,
+                _y0 + 17 + sprite_get_yoffset(_spr) * _sc,
+                _sc, _sc, 0, c_white, 1);
+            hud_text(_sx + 44, _y0 + 16, "x" + string(_s.count));
+        }
+
+        // Hold progress along the bottom edge
+        if (_p.inv_hold[i] > 0 && !_p.inv_used[i]) {
+            var _f = clamp(_p.inv_hold[i] / INV_HOLD_TIME, 0, 1);
+            draw_set_alpha(1);
+            draw_set_color(c_white);
+            draw_rectangle(_sx, _y0 + HUD_INV_SLOT_H - 4, _sx + HUD_INV_SLOT_W * _f, _y0 + HUD_INV_SLOT_H, false);
+        }
+    }
+}
+
 // Draws the whole HUD. Call from the GUI event (Draw 64).
 function hud_draw() {
 	var _prev_font = draw_get_font();
@@ -153,6 +193,9 @@ function hud_draw() {
         hud_text(_tx, _ry + HUD_LINE_H, "Temp          " + string(floor(_profile.temperature_k)) + " K  (" + _profile.mode + ")");
         hud_text(_tx, _ry + HUD_LINE_H * 2, "Avg dmg    " + string_format(hud_avg_damage(_profile), 1, 1) + " /s");
     }
+
+    // ---------------- Inventory: bottom-right ----------------
+    if (_has_player) hud_inventory(_player);
 
     // Leave draw state clean for the next draw call
     draw_set_font(_prev_font);
