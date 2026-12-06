@@ -21,7 +21,7 @@
 #macro LIGHT_BUFFER_SCALE     0.5     // light and occlusion buffers, fraction of the window size
 #macro LIGHT_BLOOM_SCALE      0.25    // bloom buffers, fraction of the window size
 #macro LIGHT_SHADOW_REACH     2000    // how far shadow volumes reach, world px
-#macro LIGHT_PENUMBRA         0.06    // penumbra width as a fraction of the distance from the wall (0 = hard)
+#macro LIGHT_SHADOW_SOFT      6       // penumbra width, world px (0 = hard shadows)
 #macro LIGHT_AO_RADIUS        4      // ambient occlusion spread, world px
 #macro LIGHT_AO_STRENGTH      0.8     // how far lit floor darkens next to walls (0 = off)
 #macro LIGHT_MAX_SHADOWED     9999999999999      // shadowed lights per frame (each costs one occlusion pass)
@@ -82,7 +82,6 @@ function light_system_init() {
 
     vertex_format_begin();
     vertex_format_add_position_3d();
-    vertex_format_add_colour();
     global.lt_vf_occ = vertex_format_end();
 
     vertex_format_begin();
@@ -91,8 +90,6 @@ function light_system_init() {
     global.lt_vf_fill = vertex_format_end();
 
     global.lt_u = {
-        fo_reach:    shader_get_uniform(shd_lt_falloff, "u_reach"),
-        fo_pen:      shader_get_uniform(shd_lt_falloff, "u_pen"),
         fo_lpos:     shader_get_uniform(shd_lt_falloff, "u_lpos"),
         fo_soft:     shader_get_uniform(shd_lt_falloff, "u_soft"),
         fo_radius:   shader_get_uniform(shd_lt_falloff, "u_radius"),
@@ -273,12 +270,9 @@ function light_rebuild_walls() {
     vertex_begin(global.lt_vb_fill, global.lt_vf_fill);
 
     var _walls = light_wall_list();
-    var _rects = [];
     for (var i = 0; i < array_length(_walls); i++) {
-        array_push(_rects, light_wall_rect(_walls[i]));
-    }
-    for (var k = 0; k < array_length(_rects); k++) {
-        light_add_wall_rect(_rects, k);
+        var _r = light_wall_rect(_walls[i]);
+        light_add_wall(_r.x1, _r.y1, _r.x2, _r.y2);
     }
 
     vertex_end(global.lt_vb_occ);
@@ -289,19 +283,11 @@ function light_rebuild_walls() {
 }
 
 // One rectangle: four shadow edges, and two triangles for the wall mask.
-// A wall's four edges cast shadow. Edges that face the light are dropped in the shader.
-// Edges that touch another wall are flagged here, so joined walls never shadow each other.
-function light_add_wall_rect(_rects, _i) {
-    var _r = _rects[_i];
-    var _x1 = _r.x1;
-    var _y1 = _r.y1;
-    var _x2 = _r.x2;
-    var _y2 = _r.y2;
-
-    light_occ_edge(_rects, _i, _x1, _y1, _x2, _y1,  0, -1);   // top
-    light_occ_edge(_rects, _i, _x2, _y1, _x2, _y2,  1,  0);   // right
-    light_occ_edge(_rects, _i, _x2, _y2, _x1, _y2,  0,  1);   // bottom
-    light_occ_edge(_rects, _i, _x1, _y2, _x1, _y1, -1,  0);   // left
+function light_add_wall(_x1, _y1, _x2, _y2) {
+    light_occ_quad(_x1, _y1, _x2, _y1);
+    light_occ_quad(_x2, _y1, _x2, _y2);
+    light_occ_quad(_x2, _y2, _x1, _y2);
+    light_occ_quad(_x1, _y2, _x1, _y1);
 
     var _vb = global.lt_vb_fill;
     light_fill_vertex(_vb, _x1, _y1);
@@ -312,65 +298,21 @@ function light_add_wall_rect(_rects, _i) {
     light_fill_vertex(_vb, _x1, _y2);
 }
 
-function light_occ_edge(_rects, _i, _ax, _ay, _bx, _by, _nx, _ny) {
-    var _skip = light_edge_touched(_rects, _i, _ax, _ay, _bx, _by, _nx, _ny);
-    light_occ_quad(_ax, _ay, _bx, _by, _nx, _ny, _skip);
-}
-
-// True when another wall sits right against this edge, on its outer side.
-function light_edge_touched(_rects, _i, _ax, _ay, _bx, _by, _nx, _ny) {
-    var _tol = 0.5;
-    var _lo;
-    var _hi;
-    var _o;
-    var _touch;
-    var _n = array_length(_rects);
-
-    for (var j = 0; j < _n; j++) {
-        if (j == _i) continue;
-        _o = _rects[j];
-
-        if (_nx != 0) {
-            _lo = min(_ay, _by);
-            _hi = max(_ay, _by);
-            _touch = (_nx > 0) ? (abs(_o.x1 - _ax) < _tol) : (abs(_o.x2 - _ax) < _tol);
-            if (_touch && _o.y1 < _hi - _tol && _o.y2 > _lo + _tol) return true;
-        } else {
-            _lo = min(_ax, _bx);
-            _hi = max(_ax, _bx);
-            _touch = (_ny > 0) ? (abs(_o.y1 - _ay) < _tol) : (abs(_o.y2 - _ay) < _tol);
-            if (_touch && _o.x1 < _hi - _tol && _o.x2 > _lo + _tol) return true;
-        }
-    }
-    return false;
-}
-
 // One edge as a quad: the edge at z = 0 and the edge pushed out at z = 1.
-// The outward normal (r, g) and the skip flag (b) travel in the colour; shd_lt_occ reads them.
-function light_occ_quad(_ax, _ay, _bx, _by, _nx, _ny, _skip) {
+// shd_lt_occ moves the z = 1 ends away from the light.
+function light_occ_quad(_ax, _ay, _bx, _by) {
     var _vb = global.lt_vb_occ;
-    var _c = make_colour_rgb(light_occ_enc(_nx), light_occ_enc(_ny), _skip ? 255 : 0);
-    light_occ_vertex(_vb, _ax, _ay, 0, _c);
-    light_occ_vertex(_vb, _ax, _ay, 1, _c);
-    light_occ_vertex(_vb, _bx, _by, 0, _c);
-    light_occ_vertex(_vb, _ax, _ay, 1, _c);
-    light_occ_vertex(_vb, _bx, _by, 0, _c);
-    light_occ_vertex(_vb, _bx, _by, 1, _c);
-}
-
-function light_occ_vertex(_vb, _x, _y, _z, _c) {
-    vertex_position_3d(_vb, _x, _y, _z);
-    vertex_colour(_vb, _c, 1);
-}
-
-// Normal component -1, 0 or 1 to a colour byte: 0, 128 or 255
-function light_occ_enc(_n) {
-    return (_n > 0.5) ? 255 : ((_n < -0.5) ? 0 : 128);
+    vertex_position_3d(_vb, _ax, _ay, 0);
+    vertex_position_3d(_vb, _ax, _ay, 1);
+    vertex_position_3d(_vb, _bx, _by, 0);
+    vertex_position_3d(_vb, _ax, _ay, 1);
+    vertex_position_3d(_vb, _bx, _by, 0);
+    vertex_position_3d(_vb, _bx, _by, 1);
 }
 
 function light_fill_vertex(_vb, _x, _y) {
     vertex_position(_vb, _x, _y);
-    vertex_colour(_vb, make_colour_rgb(255, 0, 0), 1);   // red 1 = lit, green 0 = no penumbra
+    vertex_colour(_vb, c_white, 1);
 }
 
 
@@ -453,8 +395,6 @@ function light_bind(_l, _occ_on) {
     shader_set_uniform_f(_u.fo_dir, _l.dir);
     shader_set_uniform_f(_u.fo_fov, _l.fov);
     shader_set_uniform_f(_u.fo_occ_on, _occ_on);
-    shader_set_uniform_f(_u.fo_reach, LIGHT_SHADOW_REACH);
-    shader_set_uniform_f(_u.fo_pen, LIGHT_PENUMBRA);
     shader_set_uniform_f(_u.fo_cam, _v.x, _v.y);
     shader_set_uniform_f(_u.fo_camsize, _v.w, _v.h);
     texture_set_stage(_u.fo_occ, surface_get_texture(global.lt_occ));
@@ -708,7 +648,7 @@ function light_pass_lights(_s) {
 // Occlusion map for one light: white where it can see, black in the shadows.
 function light_pass_occlusion(_l, _s) {
     surface_set_target(global.lt_occ);
-    draw_clear(make_colour_rgb(255, 0, 0));   // red 1 = lit, green 0 = no distance yet
+    draw_clear(c_white);
     matrix_set(matrix_world, light_matrix(_s));
     gpu_set_blendmode(bm_normal);
 
@@ -718,9 +658,35 @@ function light_pass_occlusion(_l, _s) {
     light_submit(global.lt_vb_occ);
     shader_reset();
 
-    // Walls are never shadowed: they go over the shadows as lit, so the shadow sits below them
+    // Walls stay white: shadow quads start at their faces and would blacken them
     light_submit(global.lt_vb_fill);
 
+    surface_reset_target();
+
+    if (LIGHT_SHADOW_SOFT > 0) light_soften_occlusion(_s);
+}
+
+// Softens one light's shadow map: a horizontal blur, then a vertical one.
+// The spread is LIGHT_SHADOW_SOFT world px, scaled to the light buffer.
+function light_soften_occlusion(_s) {
+    var _px = max(0.5, LIGHT_SHADOW_SOFT * _s / 4);   // 4 taps out = the full spread
+    matrix_set(matrix_world, matrix_build_identity());
+    gpu_set_blendmode(bm_normal);
+
+    surface_set_target(global.lt_occ_tmp);
+    draw_clear(c_white);
+    shader_set(shd_lt_blur);
+    shader_set_uniform_f(global.lt_u.blur_dir, _px / global.lt_w, 0);
+    draw_surface_ext(global.lt_occ, 0, 0, 1, 1, 0, c_white, 1);
+    shader_reset();
+    surface_reset_target();
+
+    surface_set_target(global.lt_occ);
+    draw_clear(c_white);
+    shader_set(shd_lt_blur);
+    shader_set_uniform_f(global.lt_u.blur_dir, 0, _px / global.lt_h);
+    draw_surface_ext(global.lt_occ_tmp, 0, 0, 1, 1, 0, c_white, 1);
+    shader_reset();
     surface_reset_target();
 }
 
