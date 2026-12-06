@@ -21,7 +21,9 @@
 
 #macro HUD_REF_TEMP_K      300    // temperature at which pressure equals its base value (K)
 #macro HUD_PRESSURE_SCALE  1      // tuning knob for the pressure readout
-#macro HUD_FONT Hud_Font
+
+var _char_map = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+#macro HUD_FONT font_add_sprite_ext(Font2, _char_map, true, 1)
 
 // Black square panel at HUD_ALPHA opacity.
 function hud_panel(_x, _y, _w, _h) {

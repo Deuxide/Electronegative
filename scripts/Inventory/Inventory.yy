@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"Inventory",
   "parent":{
-    "name":"Gamevidia",
-    "path":"Gamevidia.yyp",
+    "name":"Players",
+    "path":"folders/Players.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

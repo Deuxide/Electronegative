@@ -92,7 +92,7 @@
     {"id":{"name":"snd_ignite","path":"sounds/snd_ignite/snd_ignite.yy",},},
     {"id":{"name":"snd_spray_loop","path":"sounds/snd_spray_loop/snd_spray_loop.yy",},},
     {"id":{"name":"Font1","path":"sprites/Font1/Font1.yy",},},
-    {"id":{"name":"Gaseous_Elements","path":"sprites/Gaseous_Elements/Gaseous_Elements.yy",},},
+    {"id":{"name":"Font2","path":"sprites/Font2/Font2.yy",},},
     {"id":{"name":"s_8_Wall_b","path":"sprites/s_8_Wall_b/s_8_Wall_b.yy",},},
     {"id":{"name":"s_8_Wall","path":"sprites/s_8_Wall/s_8_Wall.yy",},},
     {"id":{"name":"s_Chem_Sprayer","path":"sprites/s_Chem_Sprayer/s_Chem_Sprayer.yy",},},
