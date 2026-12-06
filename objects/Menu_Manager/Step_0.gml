@@ -1,3 +1,5 @@
+mol_update_all();
+
 if (screen == "main") {
     var _mx = device_mouse_x_to_gui(0);
     var _my = device_mouse_y_to_gui(0);

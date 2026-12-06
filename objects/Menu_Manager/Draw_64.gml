@@ -1,4 +1,5 @@
-// Main menu drawing: uppercase text in the bitmap font, black panels at HUD opacity
+// Main menu drawing: molecules first (behind everything), then uppercase text in the bitmap font, black panels at HUD opacity
+mol_draw_all();
 var _gw = display_get_gui_width();
 var _gh = display_get_gui_height();
 var _prev_font = draw_get_font();
