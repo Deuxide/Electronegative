@@ -655,6 +655,11 @@ function bsp_roll_room_lights(rooms) {
     return _out;
 }
 
+// New room light layout for the current floor (called at the start of every wave)
+function bsp_reroll_room_lights(_floor) {
+    _floor.room_lights = bsp_roll_room_lights(_floor.data.rooms);
+}
+
 // Generates a floor and spawns all its objects.
 // Returns { data, instances } or undefined. Pass it to bsp_unload_floor later.
 function bsp_load_floor(seed) {
