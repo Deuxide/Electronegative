@@ -370,7 +370,7 @@ function light_occ_enc(_n) {
 
 function light_fill_vertex(_vb, _x, _y) {
     vertex_position(_vb, _x, _y);
-    vertex_colour(_vb, c_white, 1);
+    vertex_colour(_vb, make_colour_rgb(255, 0, 0), 1);   // red 1 = lit, green 0 = no penumbra
 }
 
 
@@ -717,6 +717,9 @@ function light_pass_occlusion(_l, _s) {
     shader_set_uniform_f(global.lt_u.occ_reach, LIGHT_SHADOW_REACH);
     light_submit(global.lt_vb_occ);
     shader_reset();
+
+    // Walls are never shadowed: they go over the shadows as lit, so the shadow sits below them
+    light_submit(global.lt_vb_fill);
 
     surface_reset_target();
 }
