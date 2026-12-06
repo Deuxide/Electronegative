@@ -1,3 +1,5 @@
+sfx_footstep_tick(id, true);   // footsteps while moving
+
 var _up = keyboard_check(up);
 var _down = keyboard_check(down);
 var _left = keyboard_check(left);

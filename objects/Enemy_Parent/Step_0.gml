@@ -1,3 +1,6 @@
+// ---- Footsteps while walking (a dying enemy stops) ----
+sfx_footstep_tick(id, !dying);
+
 // ---- Effects: damage over time, timers, death ----
 var _hp_before = hp;
 if (!dying) status_update(id);   // no more damage-over-time once dead

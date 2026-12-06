@@ -13,6 +13,11 @@
 
 #macro SFX_SPRAY_GAIN        0.6     // volume of the spray loop (0 to 1)
 #macro SFX_IGNITE_GAIN       0.8     // volume of the ignition loop (0 to 1)
+
+#macro SFX_FOOTSTEP            snd_footstep   // looped while an object is walking
+#macro SFX_FOOTSTEP_GAIN       0.5            // volume of the footstep loop (0 to 1)
+#macro SFX_FOOTSTEP_MIN_MOVE   0.1            // px moved in one step to count as walking
+#macro SFX_FOOTSTEP_STOP_FRAMES 3             // frames standing still before the loop stops
 #macro SFX_SPRAY_PITCH_MIN   0.7     // pitch at the lowest spray pressure
 #macro SFX_SPRAY_PITCH_MAX   1.6     // pitch at the highest spray pressure
 #macro SFX_SPRAY_STOP_FRAMES 6       // frames without a shot before the spray loop stops
@@ -134,4 +139,45 @@ function sfx_spray_stop(_inst) {
         audio_stop_sound(_inst.ignite_loop);
     }
     if (variable_instance_exists(_inst, "spray_sfx_timer")) _inst.spray_sfx_timer = 0;
+}
+
+// Footsteps: a looped sound while an object walks, stopped when it stops.
+// Walking is detected from movement: the object moved more than SFX_FOOTSTEP_MIN_MOVE since the last step.
+// _can_walk: false stops the loop regardless of movement (e.g. a dying enemy).
+function sfx_footstep_tick(_inst, _can_walk) {
+    if (!instance_exists(_inst)) return;
+
+    if (!variable_instance_exists(_inst, "fs_last_x")) {
+        _inst.fs_last_x = _inst.x;
+        _inst.fs_last_y = _inst.y;
+        _inst.fs_timer = 0;
+    }
+
+    var _moved = point_distance(_inst.x, _inst.y, _inst.fs_last_x, _inst.fs_last_y) > SFX_FOOTSTEP_MIN_MOVE;
+    _inst.fs_last_x = _inst.x;
+    _inst.fs_last_y = _inst.y;
+
+    if (_can_walk && _moved) {
+        _inst.fs_timer = SFX_FOOTSTEP_STOP_FRAMES;
+
+        var _em = sfx_emitter_get(_inst);
+        audio_emitter_position(_em, _inst.x, _inst.y, 0);
+
+        if (!variable_instance_exists(_inst, "footstep_loop") || !audio_is_playing(_inst.footstep_loop)) {
+            _inst.footstep_loop = audio_play_sound_on(_em, SFX_FOOTSTEP, true, 3);
+            audio_sound_gain(_inst.footstep_loop, SFX_FOOTSTEP_GAIN, 0);
+        }
+    } else if (_inst.fs_timer > 0) {
+        _inst.fs_timer--;
+    } else {
+        sfx_footstep_stop(_inst);
+    }
+}
+
+// Stops an object's footstep loop now. Also called from its Destroy event.
+function sfx_footstep_stop(_inst) {
+    if (variable_instance_exists(_inst, "footstep_loop") && audio_is_playing(_inst.footstep_loop)) {
+        audio_stop_sound(_inst.footstep_loop);
+    }
+    if (variable_instance_exists(_inst, "fs_timer")) _inst.fs_timer = 0;
 }
