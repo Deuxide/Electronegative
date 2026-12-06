@@ -26,11 +26,6 @@
 #macro LIGHT_BLOOM_THRESHOLD  0.6     // lit brightness above this blooms
 #macro LIGHT_BLOOM_STRENGTH   0.8
 #macro LIGHT_MAX_BRIGHTNESS   0.8     // 1 = full sprite colour at the brightest spot, lower = never fully lit
-#macro LIGHT_RIM_STRENGTH     0     // edge lighting on walls
-#macro LIGHT_RIM_PX           0     // rim width, window px
-#macro LIGHT_RIM_R            1    // rim colour (cool blue-white)
-#macro LIGHT_RIM_G            1
-#macro LIGHT_RIM_B            1.0
 
 // Player: torch (a cone that points at the mouse) and a small halo
 #macro LIGHT_TORCH_RADIUS     200     // world px
@@ -115,12 +110,7 @@ function light_system_init() {
 
         cp_light:     shader_get_sampler_index(shd_lt_composite, "u_light"),
         cp_emit:      shader_get_sampler_index(shd_lt_composite, "u_emit"),
-        cp_wall:      shader_get_sampler_index(shd_lt_composite, "u_wall"),
         cp_bloom:     shader_get_sampler_index(shd_lt_composite, "u_bloom"),
-        cp_texel:     shader_get_uniform(shd_lt_composite, "u_texel"),
-        cp_rim_px:    shader_get_uniform(shd_lt_composite, "u_rim_px"),
-        cp_rim_col:   shader_get_uniform(shd_lt_composite, "u_rim_col"),
-        cp_rim_str:   shader_get_uniform(shd_lt_composite, "u_rim_str"),
         cp_bloom_str: shader_get_uniform(shd_lt_composite, "u_bloom_str"),
         cp_light_max: shader_get_uniform(shd_lt_composite, "u_light_max")
 		
@@ -134,7 +124,6 @@ function light_system_init() {
     global.lt_emit = -1;
     global.lt_occ = -1;
     global.lt_occ_tmp = -1;
-    global.lt_wall = -1;
     global.lt_final = -1;
     global.lt_bloom_a = -1;
     global.lt_bloom_b = -1;
@@ -188,7 +177,6 @@ function light_surfaces_ensure() {
     if (!surface_exists(global.lt_emit))    global.lt_emit    = surface_create(_lw, _lh);
     if (!surface_exists(global.lt_occ))     global.lt_occ     = surface_create(_lw, _lh);
     if (!surface_exists(global.lt_occ_tmp)) global.lt_occ_tmp = surface_create(_lw, _lh);
-    if (!surface_exists(global.lt_wall))    global.lt_wall    = surface_create(_fw, _fh);
     if (!surface_exists(global.lt_final))   global.lt_final   = surface_create(_fw, _fh);
     if (!surface_exists(global.lt_bloom_a)) global.lt_bloom_a = surface_create(_bw, _bh);
     if (!surface_exists(global.lt_bloom_b)) global.lt_bloom_b = surface_create(_bw, _bh);
@@ -201,7 +189,6 @@ function light_system_free() {
     if (surface_exists(global.lt_emit))    surface_free(global.lt_emit);
     if (surface_exists(global.lt_occ))     surface_free(global.lt_occ);
     if (surface_exists(global.lt_occ_tmp)) surface_free(global.lt_occ_tmp);
-    if (surface_exists(global.lt_wall))    surface_free(global.lt_wall);
     if (surface_exists(global.lt_final))   surface_free(global.lt_final);
     if (surface_exists(global.lt_bloom_a)) surface_free(global.lt_bloom_a);
     if (surface_exists(global.lt_bloom_b)) surface_free(global.lt_bloom_b);
@@ -450,7 +437,6 @@ function light_system_draw() {
     matrix_set(matrix_world, matrix_build_identity());
     gpu_set_blendmode(bm_normal);
 
-    light_pass_wall_mask(_s_full);
     light_pass_emissive(_s_light);
     light_pass_lights(_s_light);
     light_pass_bloom();
@@ -463,17 +449,6 @@ function light_system_draw() {
 
     gpu_set_texfilter(_prev_filter);
     matrix_set(matrix_world, matrix_build_identity());
-}
-
-// Pass 1: solid wall mask at window resolution. The composite finds edges in it.
-function light_pass_wall_mask(_s) {
-    surface_set_target(global.lt_wall);
-    draw_clear(c_black);
-    matrix_set(matrix_world, light_matrix(_s));
-    gpu_set_blendmode(bm_normal);
-    light_submit(global.lt_vb_fill);
-    matrix_set(matrix_world, matrix_build_identity());
-    surface_reset_target();
 }
 
 // Pass 2: glows that are not shadowed. Burning enemies and gas particles.
@@ -610,6 +585,9 @@ function light_pass_occlusion(_l, _s) {
     light_submit(global.lt_vb_occ);
     shader_reset();
 
+    // Walls stay white: shadow quads start at their faces and would blacken them
+    light_submit(global.lt_vb_fill);
+
     surface_reset_target();
 
     if (LIGHT_SHADOW_SOFT > 0) light_soften_occlusion(_s);
@@ -679,7 +657,7 @@ function light_blur(_src, _dst, _step, _vertical) {
     surface_reset_target();
 }
 
-// Pass 5: composite. scene * light + emissive + wall edge rim + bloom.
+// Pass 5: composite. scene * light + emissive + bloom.
 function light_pass_composite() {
     var _u = global.lt_u;
 
@@ -691,13 +669,8 @@ function light_pass_composite() {
     shader_set(shd_lt_composite);
     texture_set_stage(_u.cp_light, surface_get_texture(global.lt_light));
     texture_set_stage(_u.cp_emit, surface_get_texture(global.lt_emit));
-    texture_set_stage(_u.cp_wall, surface_get_texture(global.lt_wall));
     texture_set_stage(_u.cp_bloom, surface_get_texture(global.lt_bloom_a));
 
-    shader_set_uniform_f(_u.cp_texel, 1 / global.lt_full_w, 1 / global.lt_full_h);
-    shader_set_uniform_f(_u.cp_rim_px, LIGHT_RIM_PX);
-    shader_set_uniform_f(_u.cp_rim_col, LIGHT_RIM_R, LIGHT_RIM_G, LIGHT_RIM_B);
-    shader_set_uniform_f(_u.cp_rim_str, LIGHT_RIM_STRENGTH);
     shader_set_uniform_f(_u.cp_bloom_str, LIGHT_BLOOM_STRENGTH);
 	shader_set_uniform_f(_u.cp_light_max, LIGHT_MAX_BRIGHTNESS);
 
