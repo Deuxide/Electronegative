@@ -46,8 +46,8 @@ function get_random_element(_elements) {
 //   sfx_play_on()  : tied to an object's audio emitter, so it pans and fades with distance
 // ---------------------------------------------------------------------
 #macro SFX_SPRAY_LOOP     snd_spray_loop   // sprayer hiss, looped while spraying
-#macro SFX_ENEMY_HIT      snd_hit_enemy    // damage dealt to an enemy
-#macro SFX_PLAYER_HIT     snd_hit_player   // damage dealt to the player
+#macro SFX_ENEMY_HIT      snd_hit_1    // damage dealt to an enemy
+#macro SFX_PLAYER_HIT     snd_hit_1   // damage dealt to the player
 
 #macro SFX_SPRAY_GAIN       0.6     // volume of the spray loop (0 to 1)
 #macro SFX_SPRAY_PITCH_MIN  0.7     // pitch at the lowest spray pressure
