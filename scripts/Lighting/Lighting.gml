@@ -21,7 +21,7 @@
 #macro LIGHT_BUFFER_SCALE     0.5     // light and occlusion buffers, fraction of the window size
 #macro LIGHT_BLOOM_SCALE      0.25    // bloom buffers, fraction of the window size
 #macro LIGHT_SHADOW_REACH     2000    // how far shadow volumes reach, world px
-#macro LIGHT_SHADOW_SOFT      6       // penumbra width, world px (0 = hard shadows)
+#macro LIGHT_SHADOW_SOFT      4       // penumbra width, world px (0 = hard shadows)
 #macro LIGHT_AO_RADIUS        4      // ambient occlusion spread, world px
 #macro LIGHT_AO_STRENGTH      0.8     // how far lit floor darkens next to walls (0 = off)
 #macro LIGHT_MAX_SHADOWED     9999999999999      // shadowed lights per frame (each costs one occlusion pass)
