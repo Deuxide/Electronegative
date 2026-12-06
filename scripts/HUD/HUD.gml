@@ -84,7 +84,7 @@ function hud_reload_bar(_x, _y, _progress) {
 }
 
 
-#macro HUD_INV_SLOT_W  96
+#macro HUD_INV_SLOT_W  85
 #macro HUD_INV_SLOT_H  64
 #macro HUD_INV_GAP     6
 
@@ -110,10 +110,10 @@ function hud_inventory(_p) {
             var _spr = inv_item_sprite(_s.item);
             var _sc = 2;
             draw_sprite_ext(_spr, 0,
-                _sx + 8 + sprite_get_xoffset(_spr) * _sc,
-                _y0 + 17 + sprite_get_yoffset(_spr) * _sc,
-                _sc, _sc, 0, c_white, 1);
-            hud_text(_sx + 44, _y0 + 16, "x" + string(_s.count));
+                _sx + 26 + sprite_get_xoffset(_spr) * _sc,
+                _y0 + 30 + sprite_get_yoffset(_spr) * _sc,
+                _sc * 2, _sc * 2, 0, c_white, 1);
+            hud_text(_sx + 60, _y0 + 4, "x" + string(_s.count));
         }
 
         // Hold progress along the bottom edge
@@ -203,9 +203,9 @@ function hud_draw() {
         hud_text(_tx, _ry + HUD_LINE_H, "Temp       " + string(_temp) + " K");
         hud_text(_tx, _ry + HUD_LINE_H * 2, "Avg dmg    -");
     } else {
-        hud_text(_tx, _ry, "Pressure                         " + string_format(_profile.pressure, 1, 1));
-        hud_text(_tx, _ry + HUD_LINE_H, "Temp                               " + string(floor(_profile.temperature_k)) + " K  (" + _profile.mode + ")");
-        hud_text(_tx, _ry + HUD_LINE_H * 2, "Avg dmg                         " + string_format(hud_avg_damage(_profile), 1, 1) + " /s");
+        hud_text(_tx, _ry, "Pressure               " + string_format(_profile.pressure, 1, 1));
+        hud_text(_tx, _ry + HUD_LINE_H, "Temp                        " + string(floor(_profile.temperature_k)) + " K  (" + _profile.mode + ")");
+        hud_text(_tx, _ry + HUD_LINE_H * 2, "Avg dmg               " + string_format(hud_avg_damage(_profile), 1, 1) + " /s");
     }
 
     // ---------------- Inventory: bottom-right ----------------
