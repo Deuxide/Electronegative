@@ -50,5 +50,5 @@ on_fire = function() {
     spray_emit(_profile, _x, _y, _dir, _vx, _vy);
 
     // Hiss, pitched by the composition's pressure
-    sfx_spray_fire(self, _profile.pressure);
+    sfx_spray_fire(self, _profile.pressure, _profile.mode == "gas" && _profile.lit);
 };

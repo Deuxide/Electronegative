@@ -72,6 +72,7 @@
     {"id":{"name":"Lighting","path":"scripts/Lighting/Lighting.yy",},},
     {"id":{"name":"Pathfinding","path":"scripts/Pathfinding/Pathfinding.yy",},},
     {"id":{"name":"Round","path":"scripts/Round/Round.yy",},},
+    {"id":{"name":"sound","path":"scripts/sound/sound.yy",},},
     {"id":{"name":"Spray","path":"scripts/Spray/Spray.yy",},},
     {"id":{"name":"Status","path":"scripts/Status/Status.yy",},},
     {"id":{"name":"Store","path":"scripts/Store/Store.yy",},},

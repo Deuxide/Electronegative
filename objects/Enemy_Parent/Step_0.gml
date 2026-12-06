@@ -17,7 +17,7 @@ if (!dying) {
         var _kd = random(360);
         kb_x = lengthdir_x(ENEMY_KB_FORCE / weight, _kd);
         kb_y = lengthdir_y(ENEMY_KB_FORCE / weight, _kd);
-        sfx_play_on(id, SFX_ENEMY_HIT, 0.8, random_range(0.95, 1.05));
+        sfx_play_on(id, SFX_ENEMY_HIT, 0.8, sfx_hit_pitch(_shown));
     }
 }
 for (var i = array_length(dmg_pops) - 1; i >= 0; i--) {

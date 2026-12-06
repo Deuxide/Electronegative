@@ -42,5 +42,5 @@ take_hit = function(_dmg, _fx, _fy) {
     kb_x = lengthdir_x(hit_kb_force, _dir);
     kb_y = lengthdir_y(hit_kb_force, _dir);
     hit_flash = hit_flash_frames;
-    sfx_play_on(self, SFX_PLAYER_HIT, 1, random_range(0.95, 1.05));
+    sfx_play_on(self, SFX_PLAYER_HIT, 1, sfx_hit_pitch(_dmg));
 };
