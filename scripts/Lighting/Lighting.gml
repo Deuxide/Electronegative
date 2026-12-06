@@ -22,6 +22,8 @@
 #macro LIGHT_BLOOM_SCALE      0.25    // bloom buffers, fraction of the window size
 #macro LIGHT_SHADOW_REACH     2000    // how far shadow volumes reach, world px
 #macro LIGHT_SHADOW_SOFT      6       // penumbra width, world px (0 = hard shadows)
+#macro LIGHT_AO_RADIUS        10      // ambient occlusion spread, world px
+#macro LIGHT_AO_STRENGTH      0.6     // how far lit floor darkens next to walls (0 = off)
 #macro LIGHT_MAX_SHADOWED     9999999999999      // shadowed lights per frame (each costs one occlusion pass)
 #macro LIGHT_BLOOM_THRESHOLD  0.6     // lit brightness above this blooms
 #macro LIGHT_BLOOM_STRENGTH   0.8
@@ -112,7 +114,10 @@ function light_system_init() {
         cp_emit:      shader_get_sampler_index(shd_lt_composite, "u_emit"),
         cp_bloom:     shader_get_sampler_index(shd_lt_composite, "u_bloom"),
         cp_bloom_str: shader_get_uniform(shd_lt_composite, "u_bloom_str"),
-        cp_light_max: shader_get_uniform(shd_lt_composite, "u_light_max")
+        cp_light_max: shader_get_uniform(shd_lt_composite, "u_light_max"),
+        cp_wall:      shader_get_sampler_index(shd_lt_composite, "u_wall"),
+        cp_ao:        shader_get_sampler_index(shd_lt_composite, "u_ao"),
+        cp_ao_str:    shader_get_uniform(shd_lt_composite, "u_ao_str")
 		
     };
 
@@ -124,6 +129,8 @@ function light_system_init() {
     global.lt_emit = -1;
     global.lt_occ = -1;
     global.lt_occ_tmp = -1;
+    global.lt_wall = -1;
+    global.lt_ao = -1;
     global.lt_final = -1;
     global.lt_bloom_a = -1;
     global.lt_bloom_b = -1;
@@ -177,6 +184,8 @@ function light_surfaces_ensure() {
     if (!surface_exists(global.lt_emit))    global.lt_emit    = surface_create(_lw, _lh);
     if (!surface_exists(global.lt_occ))     global.lt_occ     = surface_create(_lw, _lh);
     if (!surface_exists(global.lt_occ_tmp)) global.lt_occ_tmp = surface_create(_lw, _lh);
+    if (!surface_exists(global.lt_wall))    global.lt_wall    = surface_create(_lw, _lh);
+    if (!surface_exists(global.lt_ao))      global.lt_ao      = surface_create(_lw, _lh);
     if (!surface_exists(global.lt_final))   global.lt_final   = surface_create(_fw, _fh);
     if (!surface_exists(global.lt_bloom_a)) global.lt_bloom_a = surface_create(_bw, _bh);
     if (!surface_exists(global.lt_bloom_b)) global.lt_bloom_b = surface_create(_bw, _bh);
@@ -189,6 +198,8 @@ function light_system_free() {
     if (surface_exists(global.lt_emit))    surface_free(global.lt_emit);
     if (surface_exists(global.lt_occ))     surface_free(global.lt_occ);
     if (surface_exists(global.lt_occ_tmp)) surface_free(global.lt_occ_tmp);
+    if (surface_exists(global.lt_wall))    surface_free(global.lt_wall);
+    if (surface_exists(global.lt_ao))      surface_free(global.lt_ao);
     if (surface_exists(global.lt_final))   surface_free(global.lt_final);
     if (surface_exists(global.lt_bloom_a)) surface_free(global.lt_bloom_a);
     if (surface_exists(global.lt_bloom_b)) surface_free(global.lt_bloom_b);
@@ -437,6 +448,8 @@ function light_system_draw() {
     matrix_set(matrix_world, matrix_build_identity());
     gpu_set_blendmode(bm_normal);
 
+    light_pass_wall_mask(_s_light);
+    light_pass_ao(_s_light);
     light_pass_emissive(_s_light);
     light_pass_lights(_s_light);
     light_pass_bloom();
@@ -449,6 +462,42 @@ function light_system_draw() {
 
     gpu_set_texfilter(_prev_filter);
     matrix_set(matrix_world, matrix_build_identity());
+}
+
+// Solid wall mask at light resolution: white on walls, black on floor.
+function light_pass_wall_mask(_s) {
+    surface_set_target(global.lt_wall);
+    draw_clear(c_black);
+    matrix_set(matrix_world, light_matrix(_s));
+    gpu_set_blendmode(bm_normal);
+    light_submit(global.lt_vb_fill);
+    matrix_set(matrix_world, matrix_build_identity());
+    surface_reset_target();
+}
+
+// Ambient occlusion: the wall mask blurred out, so floor next to a wall darkens.
+function light_pass_ao(_s) {
+    var _px = max(0.5, LIGHT_AO_RADIUS * _s / 4);   // 4 taps out = the full radius
+    matrix_set(matrix_world, matrix_build_identity());
+    gpu_set_blendmode(bm_normal);
+
+    // Horizontal blur into the temp buffer (the shadow pass uses it later, after this)
+    surface_set_target(global.lt_occ_tmp);
+    draw_clear(c_black);
+    shader_set(shd_lt_blur);
+    shader_set_uniform_f(global.lt_u.blur_dir, _px / global.lt_w, 0);
+    draw_surface_ext(global.lt_wall, 0, 0, 1, 1, 0, c_white, 1);
+    shader_reset();
+    surface_reset_target();
+
+    // Vertical blur into the AO map
+    surface_set_target(global.lt_ao);
+    draw_clear(c_black);
+    shader_set(shd_lt_blur);
+    shader_set_uniform_f(global.lt_u.blur_dir, 0, _px / global.lt_h);
+    draw_surface_ext(global.lt_occ_tmp, 0, 0, 1, 1, 0, c_white, 1);
+    shader_reset();
+    surface_reset_target();
 }
 
 // Pass 2: glows that are not shadowed. Burning enemies and gas particles.
@@ -670,8 +719,11 @@ function light_pass_composite() {
     texture_set_stage(_u.cp_light, surface_get_texture(global.lt_light));
     texture_set_stage(_u.cp_emit, surface_get_texture(global.lt_emit));
     texture_set_stage(_u.cp_bloom, surface_get_texture(global.lt_bloom_a));
+    texture_set_stage(_u.cp_wall, surface_get_texture(global.lt_wall));
+    texture_set_stage(_u.cp_ao, surface_get_texture(global.lt_ao));
 
     shader_set_uniform_f(_u.cp_bloom_str, LIGHT_BLOOM_STRENGTH);
+    shader_set_uniform_f(_u.cp_ao_str, LIGHT_AO_STRENGTH);
 	shader_set_uniform_f(_u.cp_light_max, LIGHT_MAX_BRIGHTNESS);
 
     draw_surface_ext(application_surface, 0, 0, 1, 1, 0, c_white, 1);
