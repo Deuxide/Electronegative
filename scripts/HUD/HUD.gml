@@ -76,18 +76,20 @@ function hud_reload_bar(_x, _y, _progress) {
 #macro HUD_INV_SLOT_H  48
 #macro HUD_INV_GAP     6
 
-// Inventory: the INV_SLOTS slots in the bottom-right corner. Each slot shows its
-// key number. A filled slot also shows its item and count. A slot being held
-// fills from the left, so the player can see the one-second hold.
+// Inventory: the INV_SLOTS slots stacked vertically in the bottom-right corner,
+// slot 1 on top. Each slot shows its key number. A filled slot also shows its
+// item and count. A slot being held fills from the left, so the player can see
+// the one-second hold.
 function hud_inventory(_p) {
     var _gw = display_get_gui_width();
     var _gh = display_get_gui_height();
-    var _row_w = INV_SLOTS * HUD_INV_SLOT_W + (INV_SLOTS - 1) * HUD_INV_GAP;
-    var _x0 = _gw - HUD_MARGIN - _row_w;
-    var _y0 = _gh - HUD_MARGIN - HUD_INV_SLOT_H;
+    var _col_h = INV_SLOTS * HUD_INV_SLOT_H + (INV_SLOTS - 1) * HUD_INV_GAP;
+    var _x0 = _gw - HUD_MARGIN - HUD_INV_SLOT_W;
+    var _top = _gh - HUD_MARGIN - _col_h;
 
     for (var i = 0; i < INV_SLOTS; i++) {
-        var _sx = _x0 + i * (HUD_INV_SLOT_W + HUD_INV_GAP);
+        var _sx = _x0;
+        var _y0 = _top + i * (HUD_INV_SLOT_H + HUD_INV_GAP);
         hud_panel(_sx, _y0, HUD_INV_SLOT_W, HUD_INV_SLOT_H);
         hud_text(_sx + 4, _y0 + 2, string(i + 1), c_silver);
 
