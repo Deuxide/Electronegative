@@ -19,7 +19,9 @@ if (sprite_index != noone) {
     if (state == "chase")  _col = c_red;
     if (state == "burn")   _col = status_has(id, "burn") ? c_orange : c_aqua;   // aqua = dazzled
     if (_flashing) _col = c_white;
+    draw_set_alpha(image_alpha);   // placeholder fades with the death fade
     draw_circle_colour(x, y, ENEMY_HALF + 10, _col, _col, false);
+    draw_set_alpha(1);
 }
 
 // ---- Damage numbers: float up from the top right and fade out ----

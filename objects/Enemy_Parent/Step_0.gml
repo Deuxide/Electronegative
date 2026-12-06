@@ -35,7 +35,10 @@ if (hp <= 0 && !dying) {
 if (dying) {
     dying_frames++;
     image_angle = dying_dir * min(1, dying_frames / DEATH_SPIN_FRAMES);
-    if (dying_frames >= DEATH_SPIN_FRAMES + DEATH_HOLD_FRAMES) instance_destroy();
+    // Spin, hold, then fade out, then remove
+    var _fade_start = DEATH_SPIN_FRAMES + DEATH_HOLD_FRAMES;
+    image_alpha = 1 - clamp((dying_frames - _fade_start) / DEATH_FADE_FRAMES, 0, 1);
+    if (dying_frames >= _fade_start + DEATH_FADE_FRAMES) instance_destroy();
     exit;
 }
 
