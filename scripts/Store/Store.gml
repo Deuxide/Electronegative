@@ -9,7 +9,7 @@ global.gaseous_elements = [
     // TRAITS ARE STACKABLE LET'S GOOO
 
 	["H", "Hydrogen", 1, 2.1, 2, [
-	    ["Flammable", 4],
+	    ["Flammable", 6],
 	    ["Acidic", 8],
 	    ["Corrosive", 1]
 	], #FFFFFF, 0.80 ],
@@ -27,12 +27,12 @@ global.gaseous_elements = [
 
 	["O", "Oxygen", 2, 3.5, 3, [
 	    ["Flammable", 2],
-	    ["Corrosive", 2]
+	    ["Corrosive", 4]
 	], #FF0D0D, 1.12 ],
 
 	["F", "Fluorine", 1, 4.0, 8, [
-	    ["Reactive", 14],
-	    ["Corrosive", 5]
+	    ["Reactive", 12],
+	    ["Corrosive", 6]
 	], #90E050, 1.07 ],
 
 	["P", "Phosphorus", 3, 2.1, 5, [
@@ -51,8 +51,11 @@ global.gaseous_elements = [
 
 	["Br", "Bromine", 1, 2.8, 7, [
 	    ["Flammable", -3],
-	    ["Corrosive", 5]
+	    ["Corrosive", 12]
 	], #B22222, 1.44 ]
+	
+	
+	// now alkali i guess idk
 ];
 
 
