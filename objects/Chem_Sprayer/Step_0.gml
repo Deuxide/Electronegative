@@ -1,5 +1,7 @@
 event_inherited();   // Weapon_Parent step: cooldown, reload, firing
 
+sfx_spray_tick(id);  // stops the spray loop once shots stop
+
 // Reload animation (sprite frames, 0-based):
 //   intro : frames 2 to 6   (image_index 1 to 5), plays once
 //   hold  : stays on frame 6 (image_index 5) until the end of the reload is near

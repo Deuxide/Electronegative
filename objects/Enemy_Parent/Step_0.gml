@@ -12,11 +12,12 @@ if (!dying) {
         dmg_acc -= _shown;
         dmg_timer = 0;
 
-        // The number, the flash and the knockback all happen on the same frame
+        // The number, the flash, the knockback and the hit sound all happen on the same frame
         flash_timer = 6;
         var _kd = random(360);
         kb_x = lengthdir_x(ENEMY_KB_FORCE / weight, _kd);
         kb_y = lengthdir_y(ENEMY_KB_FORCE / weight, _kd);
+        sfx_play_on(id, SFX_ENEMY_HIT, 0.8, random_range(0.95, 1.05));
     }
 }
 for (var i = array_length(dmg_pops) - 1; i >= 0; i--) {

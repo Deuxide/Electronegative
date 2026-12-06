@@ -66,7 +66,11 @@ switch (phase) {
 
         if (instance_exists(_pl) && _pl.hp <= 0) {
             instance_destroy(_pl);
-            with (Chem_Sprayer) instance_destroy();
+            with (Chem_Sprayer) {
+                sfx_spray_stop(id);
+                sfx_emitter_free(id);
+                instance_destroy();
+            }
             phase = "gameover";
             break;
         }
