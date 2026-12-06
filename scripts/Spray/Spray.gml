@@ -295,7 +295,7 @@ function spray_profile_from_composition(_composition, _temperature_k) {
         temperature_k: _temp_k,                             // effective temperature, for the HUD
         pressure:    _pressure,                             // for the HUD
         color:       _color,
-        speed:      7 * log10(_pressure - 7),  // px per frame, from pressure
+        speed:      6 * log10(_pressure - 7),  // px per frame, from pressure
         range:       clamp(120 - (2 * _reactive), 40, 400), // px, higher Reactive = shorter
         spread:      clamp(_bonds, 5, 60),                  // half cone, degrees
         droplets:    clamp(1 + floor(_nodes / 2), 1, 8),    // per burst

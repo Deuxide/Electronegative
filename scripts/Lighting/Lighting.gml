@@ -27,12 +27,12 @@
 #macro LIGHT_MAX_SHADOWED     9999999999999      // shadowed lights per frame (each costs one occlusion pass)
 #macro LIGHT_BLOOM_THRESHOLD  0.6     // lit brightness above this blooms
 #macro LIGHT_BLOOM_STRENGTH   0.8
-#macro LIGHT_MAX_BRIGHTNESS   0.8     // 1 = full sprite colour at the brightest spot, lower = never fully lit
+#macro LIGHT_MAX_BRIGHTNESS   0.7     // 1 = full sprite colour at the brightest spot, lower = never fully lit
 
 // Player: torch (a cone that points at the mouse) and a small halo
 #macro LIGHT_TORCH_RADIUS     140     // world px
 #macro LIGHT_TORCH_SOFT       60      // distance where the light has dropped to half
-#macro LIGHT_TORCH_FOV        60      // degrees
+#macro LIGHT_TORCH_FOV        90      // degrees
 #macro LIGHT_TORCH_STR        0.5
 #macro LIGHT_HALO_RADIUS      48
 #macro LIGHT_HALO_SOFT        12
