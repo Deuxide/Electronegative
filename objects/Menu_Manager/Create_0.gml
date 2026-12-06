@@ -7,6 +7,8 @@ btn_w   = 160;
 btn_h   = 28;
 btn_gap = 12;
 
+randomise()
+
 // Rectangle of button _i: centred horizontally, stacked down from the middle of the screen.
 button_rect = function(_i) {
     var _x1 = display_get_gui_width() / 2 - btn_w / 2;
@@ -50,10 +52,10 @@ mol_make = function() {
         });
     }
     return {
-        x: random(display_get_gui_width()),
-        y: random(display_get_gui_height()),
-        vx: random_range(-0.25, 0.25),
-        vy: random_range(-0.25, 0.25),
+        x: random(room_width * 2),
+        y: random(room_height * 2),
+        vx: random_range(-0.5, 0.5),
+        vy: random_range(-0.5, 0.5),
         ang: random(360),
         spin: random_range(-0.3, 0.3),
         reach: _reach,

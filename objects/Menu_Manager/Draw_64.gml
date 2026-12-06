@@ -27,8 +27,8 @@ if (screen == "main") {
         ["FIRE", "LEFT MOUSE"],
         ["RELOAD", "R"],
         ["USE ITEM", "HOLD 1-4"],
-		["RESTART", "RIGHT ARROW"],
-        ["BACK", "ESC"]
+		["BACK", "ESC"],
+		["RESTART", "RIGHT ARROW"]
     ];
     var _row_h = 22;
     var _pw = 300;
