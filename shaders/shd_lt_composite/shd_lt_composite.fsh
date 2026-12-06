@@ -17,6 +17,7 @@ uniform float u_rim_px;       // rim width, window px
 uniform vec3 u_rim_col;
 uniform float u_rim_str;
 uniform float u_bloom_str;
+uniform float u_light_max;
 
 float lum(vec3 c) {
     return max(c.r, max(c.g, c.b));
@@ -26,7 +27,7 @@ void main() {
     vec2 uv = v_vTexcoord;
 
     vec3 scene = texture2D(gm_BaseTexture, uv).rgb;
-    vec3 light = texture2D(u_light, uv).rgb;
+    vec3 light = texture2D(u_light, uv).rgb * u_light_max;
     vec3 emit  = texture2D(u_emit, uv).rgb;
     vec3 col = scene * light + emit;
 

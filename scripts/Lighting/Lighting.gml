@@ -17,24 +17,25 @@
 // Buffers map world space to pixels as (p - camera) * scale, see light_matrix().
 // =====================================================================
 
-#macro LIGHT_AMBIENT          0       // brightness of unlit areas (0 = pitch dark)
+#macro LIGHT_AMBIENT          0.1       // brightness of unlit areas (0 = pitch dark)
 #macro LIGHT_BUFFER_SCALE     0.5     // light and occlusion buffers, fraction of the window size
 #macro LIGHT_BLOOM_SCALE      0.25    // bloom buffers, fraction of the window size
 #macro LIGHT_SHADOW_REACH     2000    // how far shadow volumes reach, world px
-#macro LIGHT_MAX_SHADOWED     12      // shadowed lights per frame (each costs one occlusion pass)
+#macro LIGHT_MAX_SHADOWED     9999999999999      // shadowed lights per frame (each costs one occlusion pass)
 #macro LIGHT_BLOOM_THRESHOLD  0.6     // lit brightness above this blooms
 #macro LIGHT_BLOOM_STRENGTH   0.8
-#macro LIGHT_RIM_STRENGTH     1.0     // edge lighting on walls
-#macro LIGHT_RIM_PX           2.5     // rim width, window px
-#macro LIGHT_RIM_R            0.55    // rim colour (cool blue-white)
-#macro LIGHT_RIM_G            0.85
+#macro LIGHT_MAX_BRIGHTNESS   0.8     // 1 = full sprite colour at the brightest spot, lower = never fully lit
+#macro LIGHT_RIM_STRENGTH     1     // edge lighting on walls
+#macro LIGHT_RIM_PX           4     // rim width, window px
+#macro LIGHT_RIM_R            1    // rim colour (cool blue-white)
+#macro LIGHT_RIM_G            1
 #macro LIGHT_RIM_B            1.0
 
 // Player: torch (a cone that points at the mouse) and a small halo
-#macro LIGHT_TORCH_RADIUS     130     // world px
+#macro LIGHT_TORCH_RADIUS     200     // world px
 #macro LIGHT_TORCH_SOFT       45      // distance where the light has dropped to half
 #macro LIGHT_TORCH_FOV        90      // degrees
-#macro LIGHT_TORCH_STR        1.1
+#macro LIGHT_TORCH_STR        1.0
 #macro LIGHT_HALO_RADIUS      34
 #macro LIGHT_HALO_SOFT        12
 #macro LIGHT_HALO_STR         0.5
@@ -119,7 +120,9 @@ function light_system_init() {
         cp_rim_px:    shader_get_uniform(shd_lt_composite, "u_rim_px"),
         cp_rim_col:   shader_get_uniform(shd_lt_composite, "u_rim_col"),
         cp_rim_str:   shader_get_uniform(shd_lt_composite, "u_rim_str"),
-        cp_bloom_str: shader_get_uniform(shd_lt_composite, "u_bloom_str")
+        cp_bloom_str: shader_get_uniform(shd_lt_composite, "u_bloom_str"),
+        cp_light_max: shader_get_uniform(shd_lt_composite, "u_light_max")
+		
     };
 
     global.lt_vb_occ = undefined;     // shadow volumes of all walls
@@ -550,7 +553,7 @@ function light_pass_lights(_s) {
 
             light_pass_occlusion(_l, _s);
 
-            surface_set_target(global.lt_light);
+            //surface_set_target(global.lt_light);
             gpu_set_blendmode(bm_add);
         }
 
@@ -642,6 +645,7 @@ function light_pass_composite() {
     shader_set_uniform_f(_u.cp_rim_col, LIGHT_RIM_R, LIGHT_RIM_G, LIGHT_RIM_B);
     shader_set_uniform_f(_u.cp_rim_str, LIGHT_RIM_STRENGTH);
     shader_set_uniform_f(_u.cp_bloom_str, LIGHT_BLOOM_STRENGTH);
+	shader_set_uniform_f(_u.cp_light_max, LIGHT_MAX_BRIGHTNESS);
 
     draw_surface_ext(application_surface, 0, 0, 1, 1, 0, c_white, 1);
     shader_reset();
