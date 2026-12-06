@@ -647,6 +647,7 @@ function bsp_spawn_cells(grid, tile_value, obj_index, layer_name) {
 #macro BSP_LOOT_1_MIN       0           // Loot_1 per room (min..max)
 #macro BSP_LOOT_1_MAX       3
 #macro BSP_LOOT_SELECT_DIST 10          // px from player to loot before its selection box shows
+#macro BSP_LOOT_TOP_CLEAR   1           // empty rows under the top wall: horizontal wall sprites spill down into the first room row
 
 // Distance in tiles from a room cell to the nearest room wall.
 // 0 = touching the wall.
@@ -655,8 +656,11 @@ function bsp_loot_edge_dist(r, gx, gy) {
 }
 
 // True if a square piece of s tiles anchored at (gx, gy) can go here:
-// every tile is near a wall, and the piece stays clear of all doorways.
+// it stays off the top wall's spill row, every tile is near a wall, and the
+// piece stays clear of all doorways.
 function bsp_loot_fits(r, gx, gy, s, doors) {
+    if (gy < r.y + BSP_LOOT_TOP_CLEAR) return false;
+
     for (var dx = 0; dx < s; dx++) {
         for (var dy = 0; dy < s; dy++) {
             if (bsp_loot_edge_dist(r, gx + dx, gy + dy) > BSP_LOOT_WALL_DIST) return false;
