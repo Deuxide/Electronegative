@@ -1,6 +1,8 @@
 // One light (or glow) added into a light buffer.
 // Falloff is 1 / (1 + (r/soft)^2), faded to zero at the radius. Optional cone
-// (fov < 359) points along dir. Optional shadow: multiply by the light's occlusion map.
+// (fov < 359) points along dir. Optional shadow: the occlusion map is sampled over a
+// small disk whose size grows with the distance from the wall, so shadows are sharp
+// at the wall and soften farther away.
 precision highp float;
 
 varying vec2 pos;
@@ -14,7 +16,9 @@ uniform float u_fov;        // cone width, degrees (360 = no cone)
 uniform float u_occ_on;     // 1 = multiply by the occlusion map
 uniform vec2 u_cam;         // view top-left, world px
 uniform vec2 u_camsize;     // view size, world px
-uniform sampler2D u_occ;    // occlusion map of this light
+uniform sampler2D u_occ;    // occlusion map: red = visible, green = distance from the wall
+uniform float u_reach;      // world px that green = 1 stands for
+uniform float u_pen;        // penumbra as a fraction of the distance from the wall
 
 #define PI 3.1415926538
 
@@ -34,7 +38,20 @@ void main() {
     }
 
     if (u_occ_on > 0.5) {
-        f *= texture2D(u_occ, (pos - u_cam) / u_camsize).r;
+        vec2 ouv = (pos - u_cam) / u_camsize;
+        vec4 o = texture2D(u_occ, ouv);
+        float centre = o.r;
+        float rad = o.g * u_reach * u_pen;      // penumbra radius, world px
+        float vis = centre;
+        if (rad > 0.5) {
+            float sum = centre;
+            for (int i = 0; i < 8; i++) {
+                float a = float(i) * 0.7853982;
+                sum += texture2D(u_occ, ouv + vec2(cos(a), sin(a)) * rad / u_camsize).r;
+            }
+            vis = sum / 9.0;
+        }
+        f *= vis;
     }
 
     gl_FragColor = vec4(u_color * f, 1.0);
