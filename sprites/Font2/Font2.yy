@@ -2,10 +2,10 @@
   "$GMSprite":"v2",
   "%Name":"Font2",
   "bboxMode":0,
-  "bbox_bottom":5,
+  "bbox_bottom":13,
   "bbox_left":0,
-  "bbox_right":4,
-  "bbox_top":1,
+  "bbox_right":9,
+  "bbox_top":2,
   "collisionKind":1,
   "collisionTolerance":0,
   "DynamicTexturePage":false,
@@ -38,10 +38,32 @@
     {"$GMSpriteFrame":"v1","%Name":"7ef2b0d8-cb28-47c8-8b0e-3c008b211882","name":"7ef2b0d8-cb28-47c8-8b0e-3c008b211882","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"0ec8372e-c8ac-452e-a933-365b5f1761ed","name":"0ec8372e-c8ac-452e-a933-365b5f1761ed","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"b724e4fd-7662-4a96-acf8-e6630b3a7ffd","name":"b724e4fd-7662-4a96-acf8-e6630b3a7ffd","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"694070ae-c7de-4dd1-b0ed-f73fd14cee0a","name":"694070ae-c7de-4dd1-b0ed-f73fd14cee0a","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"b52770c6-cf85-401c-bbad-ad7415deebe4","name":"b52770c6-cf85-401c-bbad-ad7415deebe4","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"c542fb34-9a6d-4327-93b3-047afa23a5c3","name":"c542fb34-9a6d-4327-93b3-047afa23a5c3","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"cfc79ef7-5abe-4c09-912d-f0c7105ee10a","name":"cfc79ef7-5abe-4c09-912d-f0c7105ee10a","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"b7da5d15-bbb4-44cd-9eb6-9499fb5c9b49","name":"b7da5d15-bbb4-44cd-9eb6-9499fb5c9b49","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"4359f119-d1a8-4df9-aafb-7f9be195b46e","name":"4359f119-d1a8-4df9-aafb-7f9be195b46e","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"21eca6f1-5f4f-4f8f-93a9-dff56a7bb069","name":"21eca6f1-5f4f-4f8f-93a9-dff56a7bb069","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"7d0a7624-32fd-4e0c-87c8-7a3aef83899f","name":"7d0a7624-32fd-4e0c-87c8-7a3aef83899f","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"1c427e03-cc7c-4987-8832-e2bcb830890f","name":"1c427e03-cc7c-4987-8832-e2bcb830890f","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"dbee6a85-29a7-4dba-8d7e-e578b0e32946","name":"dbee6a85-29a7-4dba-8d7e-e578b0e32946","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"f888fc8a-0ac0-477c-a0db-ba6d5fdf5fe1","name":"f888fc8a-0ac0-477c-a0db-ba6d5fdf5fe1","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"9ee17c86-b793-46a8-9778-2864b9ff91b5","name":"9ee17c86-b793-46a8-9778-2864b9ff91b5","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"2f456b67-ab3f-4714-918e-2a6dd9f47fe8","name":"2f456b67-ab3f-4714-918e-2a6dd9f47fe8","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"30647acd-7085-4d6d-8e2f-0763f8761993","name":"30647acd-7085-4d6d-8e2f-0763f8761993","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"07fd2c95-f368-4fc3-a239-abf0c4fb93c4","name":"07fd2c95-f368-4fc3-a239-abf0c4fb93c4","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"ef429a39-d409-4a13-b7cd-0b550eb868fa","name":"ef429a39-d409-4a13-b7cd-0b550eb868fa","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"b915980b-fbb3-41f6-8ed4-472810f13b65","name":"b915980b-fbb3-41f6-8ed4-472810f13b65","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"3ab0b062-9c55-48c8-b326-785ed38c3af8","name":"3ab0b062-9c55-48c8-b326-785ed38c3af8","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"0548aa83-0067-41e3-bee5-e7d5a17c5239","name":"0548aa83-0067-41e3-bee5-e7d5a17c5239","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"f6d91ea5-e322-4b59-9249-466f81e28756","name":"f6d91ea5-e322-4b59-9249-466f81e28756","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"3da9c1e1-ed3e-4e3b-b976-b67d9300f108","name":"3da9c1e1-ed3e-4e3b-b976-b67d9300f108","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"a70d7d2e-1702-45ce-bb53-8d2f06b1308f","name":"a70d7d2e-1702-45ce-bb53-8d2f06b1308f","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
-  "height":7,
+  "height":14,
   "HTile":false,
   "layers":[
     {"$GMImageLayer":"","%Name":"eea45b2a-70e4-46d2-9f8a-54d13808fddb","blendMode":0,"displayName":"default","isLocked":false,"name":"eea45b2a-70e4-46d2-9f8a-54d13808fddb","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
@@ -74,7 +96,7 @@
     },
     "eventStubScript":null,
     "eventToFunction":{},
-    "length":26.0,
+    "length":48.0,
     "lockOrigin":false,
     "moments":{
       "$KeyframeStore<MomentsEventKeyframe>":"",
@@ -171,6 +193,72 @@
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"b724e4fd-7662-4a96-acf8-e6630b3a7ffd","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
               },"Disabled":false,"id":"5e21b7cb-e63c-49e5-ba5c-2b85c48136c0","IsCreationKey":false,"Key":25.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"694070ae-c7de-4dd1-b0ed-f73fd14cee0a","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"9de4e4ec-31db-427b-8c72-44ec201e8ae4","IsCreationKey":false,"Key":26.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"b52770c6-cf85-401c-bbad-ad7415deebe4","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"f8f2ecac-8004-4d60-badd-187c95e5a822","IsCreationKey":false,"Key":27.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"c542fb34-9a6d-4327-93b3-047afa23a5c3","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"21d09e09-e5cf-450c-9a4c-d7f2a9469145","IsCreationKey":false,"Key":28.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"cfc79ef7-5abe-4c09-912d-f0c7105ee10a","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"fccda7c4-f2d5-42c8-80cd-645aa4dae8bb","IsCreationKey":false,"Key":29.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"b7da5d15-bbb4-44cd-9eb6-9499fb5c9b49","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"4d1912ff-c812-4eb4-95f5-58736749e598","IsCreationKey":false,"Key":30.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"4359f119-d1a8-4df9-aafb-7f9be195b46e","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"5f463c5a-b07e-4335-bdf8-75993a4d2fae","IsCreationKey":false,"Key":31.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"21eca6f1-5f4f-4f8f-93a9-dff56a7bb069","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"ad2e78dd-01eb-45b6-aebb-0f7829248ce4","IsCreationKey":false,"Key":32.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"7d0a7624-32fd-4e0c-87c8-7a3aef83899f","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"b9f7e7ef-3710-486b-9c5b-7da63e09ed3c","IsCreationKey":false,"Key":33.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"1c427e03-cc7c-4987-8832-e2bcb830890f","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"f6249096-d8b8-4086-918d-0249b059b197","IsCreationKey":false,"Key":34.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"dbee6a85-29a7-4dba-8d7e-e578b0e32946","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"e26df725-d1a1-4030-800b-a4d08f9173b3","IsCreationKey":false,"Key":35.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"f888fc8a-0ac0-477c-a0db-ba6d5fdf5fe1","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"ff8b6f35-819b-4507-a0bf-55eafcee9f23","IsCreationKey":false,"Key":36.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"9ee17c86-b793-46a8-9778-2864b9ff91b5","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"285914b6-8f58-469d-b835-1ee94cbd2c7f","IsCreationKey":false,"Key":37.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"2f456b67-ab3f-4714-918e-2a6dd9f47fe8","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"f06c87f3-b527-4a88-9cea-b49edf9f0742","IsCreationKey":false,"Key":38.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"30647acd-7085-4d6d-8e2f-0763f8761993","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"ba593819-d19c-4902-bd64-63e3f0c04c03","IsCreationKey":false,"Key":39.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"07fd2c95-f368-4fc3-a239-abf0c4fb93c4","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"ab6ae073-f39c-4cf9-b5c6-a2b431f88d60","IsCreationKey":false,"Key":40.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"ef429a39-d409-4a13-b7cd-0b550eb868fa","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"7a7f7367-fbff-4521-8416-b0d6e8e3d9a4","IsCreationKey":false,"Key":41.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"b915980b-fbb3-41f6-8ed4-472810f13b65","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"ddb6abda-fa03-4f0b-9591-1dfcfdea9af3","IsCreationKey":false,"Key":42.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"3ab0b062-9c55-48c8-b326-785ed38c3af8","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"2eb49252-27ab-4e4b-8d9b-00fff2407e39","IsCreationKey":false,"Key":43.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"0548aa83-0067-41e3-bee5-e7d5a17c5239","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"ae1f2f82-5dd1-47bc-a47f-aa33942c00f8","IsCreationKey":false,"Key":44.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"f6d91ea5-e322-4b59-9249-466f81e28756","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"f700e83b-e321-4e6d-a0d4-555a757a9f28","IsCreationKey":false,"Key":45.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"3da9c1e1-ed3e-4e3b-b976-b67d9300f108","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"b7fc7bf0-cc85-40c1-824c-bd4eb614691a","IsCreationKey":false,"Key":46.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"a70d7d2e-1702-45ce-bb53-8d2f06b1308f","path":"sprites/Font2/Font2.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"6b5cb64c-f6c4-4619-bcaa-ba1de1f98fee","IsCreationKey":false,"Key":47.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,
@@ -186,5 +274,5 @@
   },
   "type":0,
   "VTile":false,
-  "width":6,
+  "width":12,
 }
