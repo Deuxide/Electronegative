@@ -2,9 +2,6 @@ store();
 
 composition = composition_create();
 composition_add(composition, "C", "gas");   // every run starts with Carbon
-composition_add(composition, "F", "gas")
-composition_add(composition, "F", "gas")
-composition_add(composition, "H", "gas")
 
 randomise();
 
