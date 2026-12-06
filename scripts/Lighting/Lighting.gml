@@ -82,6 +82,7 @@ function light_system_init() {
 
     vertex_format_begin();
     vertex_format_add_position_3d();
+    vertex_format_add_colour();
     global.lt_vf_occ = vertex_format_end();
 
     vertex_format_begin();
@@ -286,10 +287,10 @@ function light_rebuild_walls() {
 
 // One rectangle: four shadow edges, and two triangles for the wall mask.
 function light_add_wall(_x1, _y1, _x2, _y2) {
-    light_occ_quad(_x1, _y1, _x2, _y1);
-    light_occ_quad(_x2, _y1, _x2, _y2);
-    light_occ_quad(_x2, _y2, _x1, _y2);
-    light_occ_quad(_x1, _y2, _x1, _y1);
+    light_occ_quad(_x1, _y1, _x2, _y1,  0, -1);   // top
+    light_occ_quad(_x2, _y1, _x2, _y2,  1,  0);   // right
+    light_occ_quad(_x2, _y2, _x1, _y2,  0,  1);   // bottom
+    light_occ_quad(_x1, _y2, _x1, _y1, -1,  0);   // left
 
     var _vb = global.lt_vb_fill;
     light_fill_vertex(_vb, _x1, _y1);
@@ -302,14 +303,26 @@ function light_add_wall(_x1, _y1, _x2, _y2) {
 
 // One edge as a quad: the edge at z = 0 and the edge pushed out at z = 1.
 // shd_lt_occ moves the z = 1 ends away from the light.
-function light_occ_quad(_ax, _ay, _bx, _by) {
+// The edge normal (_nx, _ny) travels in the colour; shd_lt_occ uses it to skip edges that face the light.
+function light_occ_quad(_ax, _ay, _bx, _by, _nx, _ny) {
     var _vb = global.lt_vb_occ;
-    vertex_position_3d(_vb, _ax, _ay, 0);
-    vertex_position_3d(_vb, _ax, _ay, 1);
-    vertex_position_3d(_vb, _bx, _by, 0);
-    vertex_position_3d(_vb, _ax, _ay, 1);
-    vertex_position_3d(_vb, _bx, _by, 0);
-    vertex_position_3d(_vb, _bx, _by, 1);
+    var _c = make_colour_rgb(light_occ_enc(_nx), light_occ_enc(_ny), 0);
+    light_occ_vertex(_vb, _ax, _ay, 0, _c);
+    light_occ_vertex(_vb, _ax, _ay, 1, _c);
+    light_occ_vertex(_vb, _bx, _by, 0, _c);
+    light_occ_vertex(_vb, _ax, _ay, 1, _c);
+    light_occ_vertex(_vb, _bx, _by, 0, _c);
+    light_occ_vertex(_vb, _bx, _by, 1, _c);
+}
+
+function light_occ_vertex(_vb, _x, _y, _z, _c) {
+    vertex_position_3d(_vb, _x, _y, _z);
+    vertex_colour(_vb, _c, 1);
+}
+
+// Normal component -1, 0 or 1 to a colour byte: 0, 128 or 255
+function light_occ_enc(_n) {
+    return (_n > 0.5) ? 255 : ((_n < -0.5) ? 0 : 128);
 }
 
 function light_fill_vertex(_vb, _x, _y) {
@@ -633,9 +646,6 @@ function light_pass_occlusion(_l, _s) {
     shader_set_uniform_f(global.lt_u.occ_reach, LIGHT_SHADOW_REACH);
     light_submit(global.lt_vb_occ);
     shader_reset();
-
-    // Walls stay white: shadow quads start at their faces and would blacken them
-    light_submit(global.lt_vb_fill);
 
     surface_reset_target();
 
