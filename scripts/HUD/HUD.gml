@@ -52,12 +52,11 @@ function hud_bar(_x, _y, _value, _max, _col, _col2 = _col) {
 
 // One line of text at the top-left of (_x, _y).
 function hud_text(_x, _y, _str, _col = c_white) {
-	draw_text(_x, _y, string_upper(_str));
     draw_set_font(HUD_FONT);
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
     draw_set_color(_col);
-    draw_text(_x, _y, _str);
+	draw_text(_x, _y, string_upper(_str));
 }
 
 // Pressure readout. Placeholder formula until the game has real gas pressure:
