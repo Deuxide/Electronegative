@@ -16,9 +16,10 @@ button_rect = function(_i) {
 
 // Background molecules: random compositions of gaseous elements, drifting slowly behind the menu.
 if (!variable_global_exists("gaseous_elements")) store();   // the game room sets this up; the menu may open first
-mol_count  = 14;
-mol_bond   = 14;    // px between bonded atoms
-mol_margin = 30;    // how far off-screen a molecule goes before it wraps
+mol_count     = 14;
+mol_bond      = 32;   // px between bonded atoms: composition uses 64 units at its 0.5 scale
+mol_line_w    = 8;    // bond thickness, same as the composition
+mol_atom_half = 9;    // atom half-size = 18 x 0.5 x element radius, same as the composition
 
 // One random molecule: 1 to 5 atoms, each bonded to an earlier atom. Atoms are kept in polar form
 // (distance r and angle th from the molecule's centre), so the whole molecule can turn.
@@ -38,9 +39,12 @@ mol_make = function() {
         array_push(_bonds, { a: _p, b: i });
     }
     var _atoms = [];
+    var _reach = 0;   // distance from the centre to the farthest square corner, used for edge wrapping
     for (var j = 0; j < _n; j++) {
+        var _r = point_distance(0, 0, _ox[j], _oy[j]);
+        _reach = max(_reach, _r + mol_atom_half * _el[j][7] * 1.42);
         array_push(_atoms, {
-            r: point_distance(0, 0, _ox[j], _oy[j]),
+            r: _r,
             th: point_direction(0, 0, _ox[j], _oy[j]),
             el: _el[j]
         });
@@ -52,6 +56,7 @@ mol_make = function() {
         vy: random_range(-0.25, 0.25),
         ang: random(360),
         spin: random_range(-0.3, 0.3),
+        reach: _reach,
         atoms: _atoms,
         bonds: _bonds
     };
@@ -65,26 +70,28 @@ mol_draw_all = function() {
     for (var m = 0; m < array_length(molecules); m++) {
         var _mol = molecules[m];
 
+        // Bonds: thick white lines, centre to centre (same as the composition)
+        draw_set_alpha(1);
         draw_set_color(c_white);
-        draw_set_alpha(0.18);
         for (var b = 0; b < array_length(_mol.bonds); b++) {
             var _a = _mol.atoms[_mol.bonds[b].a];
             var _c = _mol.atoms[_mol.bonds[b].b];
-            draw_line(
+            draw_line_width(
                 _mol.x + lengthdir_x(_a.r, _a.th + _mol.ang), _mol.y + lengthdir_y(_a.r, _a.th + _mol.ang),
-                _mol.x + lengthdir_x(_c.r, _c.th + _mol.ang), _mol.y + lengthdir_y(_c.r, _c.th + _mol.ang));
+                _mol.x + lengthdir_x(_c.r, _c.th + _mol.ang), _mol.y + lengthdir_y(_c.r, _c.th + _mol.ang),
+                mol_line_w);
         }
 
-        draw_set_alpha(0.4);
+        // Atoms: filled squares in CPK colour, sized by element radius (same as the composition)
         for (var j = 0; j < array_length(_mol.atoms); j++) {
             var _at = _mol.atoms[j];
+            var _px = _mol.x + lengthdir_x(_at.r, _at.th + _mol.ang);
+            var _py = _mol.y + lengthdir_y(_at.r, _at.th + _mol.ang);
+            var _h = mol_atom_half * _at.el[7];
             draw_set_color(_at.el[6]);
-            draw_circle(_mol.x + lengthdir_x(_at.r, _at.th + _mol.ang),
-                        _mol.y + lengthdir_y(_at.r, _at.th + _mol.ang),
-                        5 * _at.el[7], false);
+            draw_rectangle(_px - _h, _py - _h, _px + _h, _py + _h, false);
         }
     }
-    draw_set_alpha(1);
     draw_set_color(c_white);
 };
 
@@ -97,10 +104,10 @@ mol_update_all = function() {
         _mol.x += _mol.vx;
         _mol.y += _mol.vy;
         _mol.ang += _mol.spin;
-        if (_mol.x < -mol_margin) _mol.x = _gw + mol_margin;
-        else if (_mol.x > _gw + mol_margin) _mol.x = -mol_margin;
-        if (_mol.y < -mol_margin) _mol.y = _gh + mol_margin;
-        else if (_mol.y > _gh + mol_margin) _mol.y = -mol_margin;
+        if (_mol.x < -_mol.reach) _mol.x = _gw + _mol.reach;
+        else if (_mol.x > _gw + _mol.reach) _mol.x = -_mol.reach;
+        if (_mol.y < -_mol.reach) _mol.y = _gh + _mol.reach;
+        else if (_mol.y > _gh + _mol.reach) _mol.y = -_mol.reach;
     }
 };
 
