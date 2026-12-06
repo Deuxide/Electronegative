@@ -26,8 +26,8 @@
 #macro LIGHT_BLOOM_THRESHOLD  0.6     // lit brightness above this blooms
 #macro LIGHT_BLOOM_STRENGTH   0.8
 #macro LIGHT_MAX_BRIGHTNESS   0.8     // 1 = full sprite colour at the brightest spot, lower = never fully lit
-#macro LIGHT_RIM_STRENGTH     1     // edge lighting on walls
-#macro LIGHT_RIM_PX           4     // rim width, window px
+#macro LIGHT_RIM_STRENGTH     0     // edge lighting on walls
+#macro LIGHT_RIM_PX           0     // rim width, window px
 #macro LIGHT_RIM_R            1    // rim colour (cool blue-white)
 #macro LIGHT_RIM_G            1
 #macro LIGHT_RIM_B            1.0
