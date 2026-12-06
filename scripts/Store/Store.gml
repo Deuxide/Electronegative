@@ -32,7 +32,7 @@ global.gaseous_elements = [
 
 	["F", "Fluorine", 1, 4.0, 8, [
 	    ["Reactive", 12],
-	    ["Corrosive", 6]
+	    ["Corrosive", 3]
 	], #90E050, 1.07 ],
 
 	["P", "Phosphorus", 3, 2.1, 5, [
