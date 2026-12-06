@@ -7,11 +7,12 @@
 //   sfx_play_on()  : tied to an object's audio emitter, so it pans and fades with distance
 // ---------------------------------------------------------------------
 #macro SFX_SPRAY_LOOP     snd_spray_loop   // sprayer hiss, looped while spraying
-#macro SFX_IGNITE         snd_ignite       // lit gas catches fire when a spray burst starts
+#macro SFX_IGNITE         snd_ignite       // looped while lit gas is being sprayed
 #macro SFX_ENEMY_HIT      snd_hit_1        // damage dealt to an enemy
 #macro SFX_PLAYER_HIT     snd_hit_1        // damage dealt to the player
 
 #macro SFX_SPRAY_GAIN        0.6     // volume of the spray loop (0 to 1)
+#macro SFX_IGNITE_GAIN       0.8     // volume of the ignition loop (0 to 1)
 #macro SFX_SPRAY_PITCH_MIN   0.7     // pitch at the lowest spray pressure
 #macro SFX_SPRAY_PITCH_MAX   1.6     // pitch at the highest spray pressure
 #macro SFX_SPRAY_STOP_FRAMES 6       // frames without a shot before the spray loop stops
@@ -85,7 +86,7 @@ function sfx_pressure_pitch(_pressure) {
 
 // Called on every spray shot. Starts the spray loop if needed, sets its pitch from the
 // pressure, and keeps it alive for SFX_SPRAY_STOP_FRAMES.
-// _lit: gas is ignited. A new burst that starts lit plays the ignition sound once.
+// _lit: gas is ignited. The ignition sound loops with the spray and stops with it.
 function sfx_spray_fire(_inst, _pressure, _lit = false) {
     if (!instance_exists(_inst)) return;
 
@@ -95,14 +96,23 @@ function sfx_spray_fire(_inst, _pressure, _lit = false) {
     if (!variable_instance_exists(_inst, "spray_loop") || !audio_is_playing(_inst.spray_loop)) {
         _inst.spray_loop = audio_play_sound_on(_em, SFX_SPRAY_LOOP, true, 5);
         audio_sound_gain(_inst.spray_loop, SFX_SPRAY_GAIN, 0);
-
-        if (_lit) sfx_play_on(_inst, SFX_IGNITE, 1, random_range(0.95, 1.05));
     }
     audio_sound_pitch(_inst.spray_loop, sfx_pressure_pitch(_pressure));
+
+    // Ignition loop: on while the gas is lit, off otherwise
+    if (_lit) {
+        if (!variable_instance_exists(_inst, "ignite_loop") || !audio_is_playing(_inst.ignite_loop)) {
+            _inst.ignite_loop = audio_play_sound_on(_em, SFX_IGNITE, true, 6);
+            audio_sound_gain(_inst.ignite_loop, SFX_IGNITE_GAIN, 0);
+        }
+    } else if (variable_instance_exists(_inst, "ignite_loop") && audio_is_playing(_inst.ignite_loop)) {
+        audio_stop_sound(_inst.ignite_loop);
+    }
+
     _inst.spray_sfx_timer = SFX_SPRAY_STOP_FRAMES;
 }
 
-// Called every step from the sprayer. Stops the spray loop once shots stop coming.
+// Called every step from the sprayer. Stops the spray and ignition loops once shots stop coming.
 function sfx_spray_tick(_inst) {
     if (!variable_instance_exists(_inst, "spray_sfx_timer")) return;
 
@@ -113,10 +123,13 @@ function sfx_spray_tick(_inst) {
     }
 }
 
-// Stops the spray loop now. Call when the sprayer is destroyed.
+// Stops the spray and ignition loops now. Also called when the sprayer is destroyed.
 function sfx_spray_stop(_inst) {
     if (variable_instance_exists(_inst, "spray_loop") && audio_is_playing(_inst.spray_loop)) {
         audio_stop_sound(_inst.spray_loop);
+    }
+    if (variable_instance_exists(_inst, "ignite_loop") && audio_is_playing(_inst.ignite_loop)) {
+        audio_stop_sound(_inst.ignite_loop);
     }
     if (variable_instance_exists(_inst, "spray_sfx_timer")) _inst.spray_sfx_timer = 0;
 }
