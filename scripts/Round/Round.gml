@@ -44,6 +44,11 @@
 #macro ROUND_GROW_EVERY      6      // after these waves, the room grows and the floor is rebuilt
 #macro ROUND_GROW_MULT       1.5    // room width and height multiplier, rounded down to a multiple of 8
 
+// Points per sign: 1-5 is +, 6-10 is ++, 11-15 is +++, 16-20 is ++++
+#macro ROUND_TRAIT_STEP       5
+#macro ROUND_TRAIT_MAX_SIGNS  4
+
+
 // Enemies in a wave: 20 in wave 1, +10 every wave after.
 function round_wave_size(_wave) {
     return ROUND_WAVE_BASE + ROUND_WAVE_STEP * (_wave - 1);
@@ -107,8 +112,8 @@ function round_build_element_cards() {
 }
 
 // Trait lines for a card: a sign and the name, no values.
-// One sign for 10 points or less, two signs for more than 10. Positive traits come first.
-// Each line is { str: "++Name", pos: true }.
+// Signs follow the points: + for 1-5, ++ for 6-10, +++ for 11-15, ++++ for 16-20.
+// Positive traits come first. Each line is { str: "++Name", pos: true }.
 function round_trait_lines(_el) {
     var _pos = [];
     var _neg = [];
@@ -120,7 +125,7 @@ function round_trait_lines(_el) {
 
         var _is_pos = (_val > 0);
         var _mark = _is_pos ? "+" : "-";
-        var _count = (abs(_val) > 10) ? 2 : 1;
+        var _count = clamp(ceil(abs(_val) / ROUND_TRAIT_STEP), 1, ROUND_TRAIT_MAX_SIGNS);
 
         var _str = "";
         repeat (_count) _str += _mark;
