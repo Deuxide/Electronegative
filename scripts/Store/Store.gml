@@ -16,7 +16,7 @@ global.gaseous_elements = [
 
 	["C", "Carbon", 4, 2.5, 1, [
 	    ["Flammable", -2],
-		["Reactive", 3]
+		["Reactive", 2]
 	], #909090, 1.30 ],
 
 	["N", "Nitrogen", 3, 3.0, 2, [
@@ -51,7 +51,7 @@ global.gaseous_elements = [
 
 	["Br", "Bromine", 1, 2.8, 7, [
 	    ["Flammable", -3],
-	    ["Corrosive", 12]
+	    ["Corrosive", 10]
 	], #B22222, 1.44 ]
 	
 	

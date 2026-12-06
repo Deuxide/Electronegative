@@ -28,7 +28,7 @@
 #macro SPRAY_GAS_FADE       0.3     // fraction of a gas particle's life spent fading out at the end
 #macro SPRAY_GAS_BOB        0.15    // gas size pulse, fraction of its size (0.15 = ±15%)
 #macro SPRAY_GAS_BOB_SPEED  2       // gas pulse speed, degrees per frame
-#macro SPRAY_GAS_ENEMY_DRAG 0.4     // gas speed multiplier per frame while touching an enemy (normal gas drag is 0.94)
+#macro SPRAY_GAS_ENEMY_DRAG 0.5     // gas speed multiplier per frame while touching an enemy (normal gas drag is 0.94)
 
 #macro SPRAY_NOISE_HUE      2       // max hue shift per droplet, 0-255 scale
 #macro SPRAY_NOISE_SV       0.05    // max saturation/brightness shift, 0-1
