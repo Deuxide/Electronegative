@@ -7,7 +7,7 @@
 #macro INV_SLOTS            4
 #macro INV_HOLD_TIME        1        // seconds a slot key must be held to use its item
 #macro INV_SYRINGE_HEAL     2        // HP restored by one syringe
-#macro DROP_SYRINGE_CHANCE  1     // chance an enemy drops a syringe when it dies
+#macro DROP_SYRINGE_CHANCE  0.075     // chance an enemy drops a syringe when it dies
 
 // Sets up an empty inventory on a player instance.
 // Each slot is undefined or { item, count }.
