@@ -1,8 +1,8 @@
 {
   "$GMSprite":"v2",
   "%Name":"s_Loot_1",
-  "bboxMode":0,
-  "bbox_bottom":15,
+  "bboxMode":2,
+  "bbox_bottom":8,
   "bbox_left":0,
   "bbox_right":15,
   "bbox_top":0,

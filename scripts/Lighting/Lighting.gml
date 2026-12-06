@@ -39,7 +39,7 @@
 #macro LIGHT_HALO_STR         0.5
 
 // Burning enemies: an orange light that casts shadows, plus a glow on the enemy
-#macro LIGHT_FIRE_RADIUS      48
+#macro LIGHT_FIRE_RADIUS      60
 #macro LIGHT_FIRE_SOFT        16
 #macro LIGHT_FIRE_STR         0.9
 #macro LIGHT_FIRE_GLOW_RADIUS 14

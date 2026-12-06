@@ -633,7 +633,7 @@ function bsp_spawn_cells(grid, tile_value, obj_index, layer_name) {
 // Each room has a X% chance of a light near its middle (a quarter of the room
 // either way). Returns the lights as light_make structs.
 function bsp_roll_room_lights(rooms) {
-    var _chance = 0.35;
+    var _chance = random_range(0.5, 0.8);
     var _out = [];
     for (var i = 0; i < array_length(rooms); i++) {
         if (random(1) >= _chance) continue;
@@ -645,7 +645,7 @@ function bsp_roll_room_lights(rooms) {
         var _intensity = random_range(0.25, 0.6);
 
         // 25% of room lights are red, the rest are warm white
-        var _is_red = random(1) < 0.20;
+        var _is_red = random(1) < 0.10;
         var _g_col = _is_red ? 0.1 : 0.95;
         var _b_col = _is_red ? 0.1 : 0.85;
 

@@ -40,7 +40,7 @@ if (_cur_speed > spd) {
 stamina = clamp(stamina, 0, stamina_max);
 
 // Knockback is added to the walk, then decays away over a few steps
-move_and_collide(_spdx + kb_x, _spdy + kb_y, [obj_bsp_wall, obj_bsp_wall_h]);
+move_and_collide(_spdx + kb_x, _spdy + kb_y, [obj_bsp_wall, obj_bsp_wall_h, Loot_1]);
 kb_x *= hit_kb_decay;
 kb_y *= hit_kb_decay;
 if (point_distance(0, 0, kb_x, kb_y) < 0.1) {
