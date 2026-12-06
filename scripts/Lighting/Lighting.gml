@@ -48,7 +48,7 @@
 // Gas glow: one per gas particle, no shadows
 #macro LIGHT_GLOW_STR         0.05    // fluorescent gas: intensity per particle, before fade
 #macro LIGHT_LIT_GLOW_STR     0.12    // ignited gas: intensity per particle, before fade
-#macro LIGHT_LIT_GLOW_MULT    2.5     // ignited gas: glow radius = particle size x this
+#macro LIGHT_LIT_GLOW_MULT    5     // ignited gas: glow radius = particle size x this
 #macro LIGHT_GLOW_MAX_RADIUS  48      // world px, cap on any gas glow radius
 
 
