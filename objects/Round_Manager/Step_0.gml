@@ -2,6 +2,24 @@
 
 if (fail_t > 0) fail_t--;
 
+// ---- Death: the player dies the moment hp reaches 0, in any phase ----
+var _pl = instance_find(Player_Parent, 0);
+
+if (phase != "gameover" && instance_exists(_pl) && _pl.hp <= 0) {
+    instance_destroy(_pl);
+    with (Chem_Sprayer) {
+        sfx_spray_stop(id);
+        sfx_emitter_free(id);
+        instance_destroy();
+    }
+    phase = "gameover";
+}
+
+if (phase == "gameover") {
+    if (keyboard_check_pressed(vk_enter)) game_restart();
+    exit;
+}
+
 switch (phase) {
     case "cards":
         // Upgrade waves show the upgrade screen first (card_stage "upgrade"), then the element screen
@@ -64,19 +82,6 @@ switch (phase) {
         break;
 
     case "fight":
-        var _pl = instance_find(Player_Parent, 0);
-
-        if (instance_exists(_pl) && _pl.hp <= 0) {
-            instance_destroy(_pl);
-            with (Chem_Sprayer) {
-                sfx_spray_stop(id);
-                sfx_emitter_free(id);
-                instance_destroy();
-            }
-            phase = "gameover";
-            break;
-        }
-
         // Wave cleared: refill the player, grow the room on every ROUND_GROW_EVERY wave,
         // then back to the card screen
         if (instance_number(Enemy_Parent) == 0) {
@@ -97,9 +102,5 @@ switch (phase) {
             card_stage = (wave % ROUND_UPGRADE_EVERY == 0) ? "upgrade" : "element";
             phase = "cards";
         }
-        break;
-
-    case "gameover":
-        if (keyboard_check_pressed(vk_enter)) game_restart();
         break;
 }

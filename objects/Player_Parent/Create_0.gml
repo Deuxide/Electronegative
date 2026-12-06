@@ -38,7 +38,8 @@ kb_y = 0;
 hit_flash = 0;           // frames of white flash left
 
 take_hit = function(_dmg, _fx, _fy) {
-    hp -= _dmg;
+    if (hp <= 0) exit;                 // already dead, nothing more to take
+    hp = max(0, hp - _dmg);            // never below 0
     var _dir = point_direction(_fx, _fy, x, y);   // away from the attacker
     kb_x = lengthdir_x(hit_kb_force, _dir);
     kb_y = lengthdir_y(hit_kb_force, _dir);
