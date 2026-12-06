@@ -641,7 +641,7 @@ function bsp_spawn_cells(grid, tile_value, obj_index, layer_name) {
 #macro BSP_LOOT_0_SIZE       1           // tiles per side (8 px)
 #macro BSP_LOOT_1_SIZE       2           // tiles per side (16 px)
 #macro BSP_LOOT_WALL_DIST    1           // every tile of a loot piece must be within this many tiles of a wall
-#macro BSP_LOOT_DOOR_CLEAR   4           // tiles kept free around each doorway
+#macro BSP_LOOT_DOOR_CLEAR   2           // tiles kept free around each doorway
 #macro BSP_LOOT_0_MIN       2           // Loot_0 per room (min..max)
 #macro BSP_LOOT_0_MAX       10
 #macro BSP_LOOT_1_MIN       0           // Loot_1 per room (min..max)

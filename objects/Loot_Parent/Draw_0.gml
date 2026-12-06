@@ -1,5 +1,6 @@
 // Selection box: four corner brackets around the loot, shown while the
 // player is within BSP_LOOT_SELECT_DIST px. Shared by Loot_0 and Loot_1.
+draw_self()
 if (instance_exists(Player_1) && distance_to_object(Player_1) <= BSP_LOOT_SELECT_DIST) {
     var _l = bbox_left - 1;
     var _t = bbox_top - 1;
