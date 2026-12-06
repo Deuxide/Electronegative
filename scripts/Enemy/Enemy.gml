@@ -30,7 +30,7 @@
 
 #macro ENEMY_KB_FORCE   1.5     // px per step of knockback when an enemy takes damage
 #macro ENEMY_KB_DECAY   0.7   // share of the knockback speed kept each step
-#macro ENEMY_KB_MOVE    0.7 // what counts as moving
+#macro ENEMY_KB_MOVE    0.9 // what counts as moving
 
 // Default traits. Children override fields in their own Create.
 function enemy_default_profile() {
