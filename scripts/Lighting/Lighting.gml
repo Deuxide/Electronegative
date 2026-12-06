@@ -342,6 +342,15 @@ function light_system_update() {
         LIGHT_HALO_RADIUS, LIGHT_HALO_SOFT, 0.85, 0.92, 1.0, LIGHT_HALO_STR,
         0, 360, true));
 
+    // Room lights: the BSP floor places them (25% of rooms, see bsp_roll_room_lights)
+    var _ctl = instance_find(obj_bsp_controller, 0);
+    if (_ctl != noone && _ctl.current_floor != undefined) {
+        var _rl = _ctl.current_floor.room_lights;
+        for (var k = 0; k < array_length(_rl); k++) {
+            array_push(global.light_list, _rl[k]);
+        }
+    }
+
     // Burning enemies: an orange light, and a glow on the enemy
     var _n = instance_number(Enemy_Parent);
     for (var i = 0; i < _n; i++) {

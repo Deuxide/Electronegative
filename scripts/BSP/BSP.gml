@@ -630,6 +630,26 @@ function bsp_spawn_cells(grid, tile_value, obj_index, layer_name) {
     return made;
 }
 
+// Each room has a 25% chance of a light near its middle (a quarter of the room
+// either way). Returns the lights as light_make structs.
+function bsp_roll_room_lights(rooms) {
+    var _chance = 0.25;
+    var _out = [];
+    for (var i = 0; i < array_length(rooms); i++) {
+        if (random(1) >= _chance) continue;
+
+        var _r = rooms[i];
+        var _cx = (_r.x + _r.w * 0.5) * BSP_TILE + random_range(-0.25, 0.25) * _r.w * BSP_TILE;
+        var _cy = (_r.y + _r.h * 0.5) * BSP_TILE + random_range(-0.25, 0.25) * _r.h * BSP_TILE;
+        var _radius = random_range(100, 200);
+        var _intensity = random_range(0.25, 0.75);
+
+        array_push(_out, light_make(_cx, _cy, _radius, _radius * 0.4,
+            1.0, 0.95, 0.85, _intensity, 0, 360, true));
+    }
+    return _out;
+}
+
 // Generates a floor and spawns all its objects.
 // Returns { data, instances } or undefined. Pass it to bsp_unload_floor later.
 function bsp_load_floor(seed) {
@@ -642,7 +662,9 @@ function bsp_load_floor(seed) {
     bsp_append_list(instances, bsp_spawn_cells(data.grid, BSP_CORRIDOR, BSP_OBJ_CORRIDOR, BSP_LAYER));
     bsp_append_list(instances, bsp_spawn_rects(data.grid, BSP_DOOR,     BSP_OBJ_DOOR,     BSP_LAYER, undefined));
 
-    return { data: data, instances: instances };
+    var room_lights = bsp_roll_room_lights(data.rooms);
+
+    return { data: data, instances: instances, room_lights: room_lights };
 }
 
 function bsp_unload_floor(loaded) {
