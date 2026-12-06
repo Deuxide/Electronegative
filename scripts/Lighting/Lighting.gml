@@ -339,12 +339,22 @@ function light_system_update() {
 function light_gather_enemy(_e) {
     var _pulse = 0.85 + 0.15 * sin(current_time / 120 + _e.x * 0.05);
 
+    // Glow takes the colour of the spray that set it alight; orange if unknown
+    var _c = variable_instance_exists(_e, "burn_tint") ? _e.burn_tint : make_colour_rgb(255, 115, 30);
+    var _r = color_get_red(_c) / 255;
+    var _g = color_get_green(_c) / 255;
+    var _b = color_get_blue(_c) / 255;
+    var _m = max(_r, _g, _b, 0.001);
+    _r /= _m;
+    _g /= _m;
+    _b /= _m;
+
     array_push(global.light_list, light_make(_e.x, _e.y,
-        LIGHT_FIRE_RADIUS, LIGHT_FIRE_SOFT, 1.0, 0.45, 0.12, LIGHT_FIRE_STR * _pulse,
+        LIGHT_FIRE_RADIUS, LIGHT_FIRE_SOFT, _r, _g, _b, LIGHT_FIRE_STR * _pulse,
         0, 360, true));
 
     array_push(global.light_glow, light_make(_e.x, _e.y,
-        LIGHT_FIRE_GLOW_RADIUS, LIGHT_FIRE_GLOW_RADIUS * 0.5, 1.0, 0.5, 0.15, LIGHT_FIRE_GLOW_STR * _pulse,
+        LIGHT_FIRE_GLOW_RADIUS, LIGHT_FIRE_GLOW_RADIUS * 0.5, _r, _g, _b, LIGHT_FIRE_GLOW_STR * _pulse,
         0, 360, false));
 }
 
@@ -502,11 +512,11 @@ function light_draw_gas_glows() {
         var _k;
 
         if (_prof.lit) {
-            // Ignited: bigger, fire coloured
+            // Ignited: bigger, in the cloud's own colour
             _tmp.radius = min(_m, _half * LIGHT_LIT_GLOW_MULT + 12);
-            _cr = 1.0;
-            _cg = 0.55;
-            _cb = 0.2;
+            _cr = color_get_red(_prof.color) / 255;
+            _cg = color_get_green(_prof.color) / 255;
+            _cb = color_get_blue(_prof.color) / 255;
             _k = LIGHT_LIT_GLOW_STR;
         } else {
             // Fluorescent: the cloud's own colour
