@@ -531,7 +531,7 @@ function light_draw_ao() {
     var _prev_filter = gpu_get_texfilter();
     gpu_set_texfilter(true);
     matrix_set(matrix_world, matrix_build_identity());
-    gpu_set_blendmode_ext(bm_dst_color, bm_zero);   // multiply: result = overlay x what is below
+    gpu_set_blendmode_ext(bm_dest_color, bm_zero);   // multiply: result = overlay x what is below
     draw_surface_ext(global.lt_ao, _v.x, _v.y, _v.w / global.lt_w, _v.h / global.lt_h, 0, c_white, 1);
     gpu_set_blendmode(bm_normal);
     gpu_set_texfilter(_prev_filter);
