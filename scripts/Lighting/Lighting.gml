@@ -115,10 +115,7 @@ function light_system_init() {
         cp_emit:      shader_get_sampler_index(shd_lt_composite, "u_emit"),
         cp_bloom:     shader_get_sampler_index(shd_lt_composite, "u_bloom"),
         cp_bloom_str: shader_get_uniform(shd_lt_composite, "u_bloom_str"),
-        cp_light_max: shader_get_uniform(shd_lt_composite, "u_light_max"),
-        cp_wall:      shader_get_sampler_index(shd_lt_composite, "u_wall"),
-        cp_ao:        shader_get_sampler_index(shd_lt_composite, "u_ao"),
-        cp_ao_str:    shader_get_uniform(shd_lt_composite, "u_ao_str")
+        cp_light_max: shader_get_uniform(shd_lt_composite, "u_light_max")
 		
     };
 
@@ -156,6 +153,7 @@ function light_system_init() {
 // It goes on its own layer at the lowest depth, so its Draw runs after every
 // other layer (Background 200, Managers 100, Objects 0). Lower depth draws later.
 function light_system_ensure() {
+    if (!instance_exists(obj_ao_overlay)) instance_create_layer(0, 0, BSP_LAYER, obj_ao_overlay);
     if (instance_exists(obj_light_system)) return;
 
     var _layer = layer_get_id("Lighting");
@@ -461,8 +459,6 @@ function light_system_draw() {
     matrix_set(matrix_world, matrix_build_identity());
     gpu_set_blendmode(bm_normal);
 
-    light_pass_wall_mask(_s_light);
-    light_pass_ao(_s_light);
     light_pass_emissive(_s_light);
     light_pass_lights(_s_light);
     light_pass_bloom();
@@ -477,22 +473,24 @@ function light_system_draw() {
     matrix_set(matrix_world, matrix_build_identity());
 }
 
-// Solid wall mask at light resolution: white on walls, black on floor.
-function light_pass_wall_mask(_s) {
+// Ambient occlusion mask: walls grey, floor white, then blurred. Open floor stays 1,
+// floor next to a wall drops toward 1 - strength. Multiplying the floor by it darkens it.
+function light_pass_ao(_s) {
+    var _g = round(255 * (1 - LIGHT_AO_STRENGTH));
+    var _c = make_colour_rgb(_g, _g, _g);
+    var _px = max(0.5, LIGHT_AO_RADIUS * _s / 4);   // 4 taps out = the full radius
+
     surface_set_target(global.lt_wall);
-    draw_clear(c_black);
+    draw_clear(c_white);
     matrix_set(matrix_world, light_matrix(_s));
     gpu_set_blendmode(bm_normal);
-    light_submit(global.lt_vb_fill);
+    var _walls = light_wall_list();
+    for (var i = 0; i < array_length(_walls); i++) {
+        var _r = light_wall_rect(_walls[i]);
+        draw_rectangle_colour(_r.x1, _r.y1, _r.x2, _r.y2, _c, _c, _c, _c, false);
+    }
     matrix_set(matrix_world, matrix_build_identity());
     surface_reset_target();
-}
-
-// Ambient occlusion: the wall mask blurred out, so floor next to a wall darkens.
-function light_pass_ao(_s) {
-    var _px = max(0.5, LIGHT_AO_RADIUS * _s / 4);   // 4 taps out = the full radius
-    matrix_set(matrix_world, matrix_build_identity());
-    gpu_set_blendmode(bm_normal);
 
     // Horizontal blur into the temp buffer (the shadow pass uses it later, after this)
     surface_set_target(global.lt_occ_tmp);
@@ -505,12 +503,38 @@ function light_pass_ao(_s) {
 
     // Vertical blur into the AO map
     surface_set_target(global.lt_ao);
-    draw_clear(c_black);
+    draw_clear(c_white);
     shader_set(shd_lt_blur);
     shader_set_uniform_f(global.lt_u.blur_dir, 0, _px / global.lt_h);
     draw_surface_ext(global.lt_occ_tmp, 0, 0, 1, 1, 0, c_white, 1);
     shader_reset();
     surface_reset_target();
+}
+
+// Draws the AO overlay on the floor. Runs from obj_ao_overlay, at a depth between
+// the floor (100) and the walls and entities (10 and below), so they are not darkened.
+function light_draw_ao() {
+    if (!global.light_active) exit;
+    if (!variable_global_exists("lt_ready") || !global.lt_ready) exit;
+    light_surfaces_ensure();
+
+    var _cam = view_camera[0];
+    global.lt_view = {
+        x: camera_get_view_x(_cam),
+        y: camera_get_view_y(_cam),
+        w: camera_get_view_width(_cam),
+        h: camera_get_view_height(_cam)
+    };
+    var _v = global.lt_view;
+    light_pass_ao(global.lt_w / _v.w);
+
+    var _prev_filter = gpu_get_texfilter();
+    gpu_set_texfilter(true);
+    matrix_set(matrix_world, matrix_build_identity());
+    gpu_set_blendmode_ext(bm_dst_color, bm_zero);   // multiply: result = overlay x what is below
+    draw_surface_ext(global.lt_ao, _v.x, _v.y, _v.w / global.lt_w, _v.h / global.lt_h, 0, c_white, 1);
+    gpu_set_blendmode(bm_normal);
+    gpu_set_texfilter(_prev_filter);
 }
 
 // Pass 2: glows that are not shadowed. Burning enemies and gas particles.
@@ -729,11 +753,8 @@ function light_pass_composite() {
     texture_set_stage(_u.cp_light, surface_get_texture(global.lt_light));
     texture_set_stage(_u.cp_emit, surface_get_texture(global.lt_emit));
     texture_set_stage(_u.cp_bloom, surface_get_texture(global.lt_bloom_a));
-    texture_set_stage(_u.cp_wall, surface_get_texture(global.lt_wall));
-    texture_set_stage(_u.cp_ao, surface_get_texture(global.lt_ao));
 
     shader_set_uniform_f(_u.cp_bloom_str, LIGHT_BLOOM_STRENGTH);
-    shader_set_uniform_f(_u.cp_ao_str, LIGHT_AO_STRENGTH);
 	shader_set_uniform_f(_u.cp_light_max, LIGHT_MAX_BRIGHTNESS);
 
     draw_surface_ext(application_surface, 0, 0, 1, 1, 0, c_white, 1);

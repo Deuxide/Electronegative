@@ -54,6 +54,7 @@
     {"id":{"name":"obj_bsp_wall_h","path":"objects/obj_bsp_wall_h/obj_bsp_wall_h.yy",},},
     {"id":{"name":"obj_bsp_wall","path":"objects/obj_bsp_wall/obj_bsp_wall.yy",},},
     {"id":{"name":"obj_light_system","path":"objects/obj_light_system/obj_light_system.yy",},},
+    {"id":{"name":"obj_ao_overlay","path":"objects/obj_ao_overlay/obj_ao_overlay.yy",},},
     {"id":{"name":"obj_spray_system","path":"objects/obj_spray_system/obj_spray_system.yy",},},
     {"id":{"name":"Player_1","path":"objects/Player_1/Player_1.yy",},},
     {"id":{"name":"Player_Parent","path":"objects/Player_Parent/Player_Parent.yy",},},
