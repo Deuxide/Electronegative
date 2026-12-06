@@ -1,16 +1,4 @@
-// ---- Burn glow: orange pulse behind the enemy while it's burning ----
-if (status_has(id, "burn")) {
-    var _pulse = 0.35 + 0.15 * sin(current_time / 120);
-    gpu_set_blendmode(bm_add);
-    if (sprite_index != noone) {
-        draw_sprite_ext(sprite_index, image_index, x, y, image_xscale * 1.25, image_yscale * 1.25, image_angle, c_orange, _pulse);
-    } else {
-        draw_set_alpha(_pulse);
-        draw_circle_colour(x, y, ENEMY_HALF + 14, c_orange, c_orange, false);
-        draw_set_alpha(1);
-    }
-    gpu_set_blendmode(bm_normal);
-}
+// Burning enemies glow and light their surroundings in the lighting pass (Lighting.gml)
 
 // ---- Hit flash: white for a few frames after hp drops ----
 var _flashing = flash_timer > 0;

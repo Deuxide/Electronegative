@@ -1,0 +1,12 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_lt_occ",
+  "name":"shd_lt_occ",
+  "parent":{
+    "name":"Shaders",
+    "path":"folders/Shaders.yy",
+  },
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

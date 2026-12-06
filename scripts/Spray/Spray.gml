@@ -287,11 +287,14 @@ function spray_profile_from_composition(_composition, _temperature_k) {
         _gas_radius = max(32, _gas_radius * GAS_BURN_LIFE_MULT * 4);
     }
 
+    var _color = spray_color_for(_composition);
+    var _fluo = max(0, spray_trait(_t, "Fluorescence"));
+
     return {
         mode:        _mode,                                 // "gas" | "liquid" | "solid"
         temperature_k: _temp_k,                             // effective temperature, for the HUD
         pressure:    _pressure,                             // for the HUD
-        color:       spray_color_for(_composition),
+        color:       _color,
         speed:      7 * log10(_pressure - 7),  // px per frame, from pressure
         range:       clamp(120 - (2 * _reactive), 40, 400), // px, higher Reactive = shorter
         spread:      clamp(_bonds, 5, 60),                  // half cone, degrees
@@ -300,7 +303,10 @@ function spray_profile_from_composition(_composition, _temperature_k) {
         effects:     _fx,                                   // see Status.gml
         cleanse:     _cleanse,
         gas_radius:  _gas_radius,                           // gas: final size, px
-        gas_life:    _gas_life
+        gas_life:    _gas_life,
+        fluorescence: _fluo,                                // gas: glows when > 0 (Lighting.gml)
+        lit:         _lit,                                  // gas: ignited, glows bigger and orange
+        glow_on:     (_fluo > 0) || _lit                    // gas particles emit light
     };
 }
 
