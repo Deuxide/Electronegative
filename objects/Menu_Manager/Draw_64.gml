@@ -10,7 +10,7 @@ draw_set_valign(fa_middle);
 
 if (screen == "main") {
     draw_set_color(c_white);
-    draw_text_transformed(_gw / 2, _gh * 0.3, "GAMEVIDIA", 4, 4, 0);
+    draw_text_transformed(_gw / 2, _gh * 0.3, "ELECTRO-NEGATIVE", 4, 4, 0);
 
     for (var i = 0; i < array_length(options); i++) {
         var _b = button_rect(i);
@@ -26,6 +26,7 @@ if (screen == "main") {
         ["FIRE", "LEFT MOUSE"],
         ["RELOAD", "R"],
         ["USE ITEM", "HOLD 1-4"],
+		["RESTART", "RIGHT ARROW"],
         ["BACK", "ESC"]
     ];
     var _row_h = 22;
