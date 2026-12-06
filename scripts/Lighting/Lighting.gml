@@ -21,6 +21,7 @@
 #macro LIGHT_BUFFER_SCALE     0.5     // light and occlusion buffers, fraction of the window size
 #macro LIGHT_BLOOM_SCALE      0.25    // bloom buffers, fraction of the window size
 #macro LIGHT_SHADOW_REACH     2000    // how far shadow volumes reach, world px
+#macro LIGHT_SHADOW_SOFT      6       // penumbra width, world px (0 = hard shadows)
 #macro LIGHT_MAX_SHADOWED     9999999999999      // shadowed lights per frame (each costs one occlusion pass)
 #macro LIGHT_BLOOM_THRESHOLD  0.6     // lit brightness above this blooms
 #macro LIGHT_BLOOM_STRENGTH   0.8
@@ -132,6 +133,7 @@ function light_system_init() {
     global.lt_light = -1;
     global.lt_emit = -1;
     global.lt_occ = -1;
+    global.lt_occ_tmp = -1;
     global.lt_wall = -1;
     global.lt_final = -1;
     global.lt_bloom_a = -1;
@@ -185,6 +187,7 @@ function light_surfaces_ensure() {
     if (!surface_exists(global.lt_light))   global.lt_light   = surface_create(_lw, _lh);
     if (!surface_exists(global.lt_emit))    global.lt_emit    = surface_create(_lw, _lh);
     if (!surface_exists(global.lt_occ))     global.lt_occ     = surface_create(_lw, _lh);
+    if (!surface_exists(global.lt_occ_tmp)) global.lt_occ_tmp = surface_create(_lw, _lh);
     if (!surface_exists(global.lt_wall))    global.lt_wall    = surface_create(_fw, _fh);
     if (!surface_exists(global.lt_final))   global.lt_final   = surface_create(_fw, _fh);
     if (!surface_exists(global.lt_bloom_a)) global.lt_bloom_a = surface_create(_bw, _bh);
@@ -197,6 +200,7 @@ function light_system_free() {
     if (surface_exists(global.lt_light))   surface_free(global.lt_light);
     if (surface_exists(global.lt_emit))    surface_free(global.lt_emit);
     if (surface_exists(global.lt_occ))     surface_free(global.lt_occ);
+    if (surface_exists(global.lt_occ_tmp)) surface_free(global.lt_occ_tmp);
     if (surface_exists(global.lt_wall))    surface_free(global.lt_wall);
     if (surface_exists(global.lt_final))   surface_free(global.lt_final);
     if (surface_exists(global.lt_bloom_a)) surface_free(global.lt_bloom_a);
@@ -232,12 +236,26 @@ function light_wall_list() {
 
 // Rebuilds the wall buffers when the set of wall instances changes.
 // Walls are stretched rectangles, so their bounding boxes are the shape.
+// Visual rectangle of a wall in world px, from its position, origin and scale.
+// Walls are axis-aligned, so image_angle is ignored.
+function light_wall_rect(_w) {
+    var _spr = _w.sprite_index;
+    var _l = _w.x - sprite_get_xoffset(_spr) * _w.image_xscale;
+    var _t = _w.y - sprite_get_yoffset(_spr) * _w.image_yscale;
+    return {
+        x1: _l,
+        y1: _t,
+        x2: _l + sprite_get_width(_spr) * _w.image_xscale,
+        y2: _t + sprite_get_height(_spr) * _w.image_yscale
+    };
+}
+
 function light_refresh_walls() {
     var _walls = light_wall_list();
     var _key = array_length(_walls);
     for (var i = 0; i < array_length(_walls); i++) {
-        var _w = _walls[i];
-        _key = (_key * 31 + _w.bbox_left * 7 + _w.bbox_top * 13 + _w.bbox_right * 17 + _w.bbox_bottom * 19) mod 1000003;
+        var _r = light_wall_rect(_walls[i]);
+        _key = (_key * 31 + round(_r.x1) * 7 + round(_r.y1) * 13 + round(_r.x2) * 17 + round(_r.y2) * 19) mod 1000003;
     }
 
     if (_key == global.lt_wall_key) return;
@@ -257,8 +275,8 @@ function light_rebuild_walls() {
 
     var _walls = light_wall_list();
     for (var i = 0; i < array_length(_walls); i++) {
-        var _w = _walls[i];
-        light_add_wall(_w.bbox_left, _w.bbox_top, _w.bbox_right + 1, _w.bbox_bottom + 1);
+        var _r = light_wall_rect(_walls[i]);
+        light_add_wall(_r.x1, _r.y1, _r.x2, _r.y2);
     }
 
     vertex_end(global.lt_vb_occ);
@@ -592,6 +610,32 @@ function light_pass_occlusion(_l, _s) {
     light_submit(global.lt_vb_occ);
     shader_reset();
 
+    surface_reset_target();
+
+    if (LIGHT_SHADOW_SOFT > 0) light_soften_occlusion(_s);
+}
+
+// Softens one light's shadow map: a horizontal blur, then a vertical one.
+// The spread is LIGHT_SHADOW_SOFT world px, scaled to the light buffer.
+function light_soften_occlusion(_s) {
+    var _px = max(0.5, LIGHT_SHADOW_SOFT * _s / 4);   // 4 taps out = the full spread
+    matrix_set(matrix_world, matrix_build_identity());
+    gpu_set_blendmode(bm_normal);
+
+    surface_set_target(global.lt_occ_tmp);
+    draw_clear(c_white);
+    shader_set(shd_lt_blur);
+    shader_set_uniform_f(global.lt_u.blur_dir, _px / global.lt_w, 0);
+    draw_surface_ext(global.lt_occ, 0, 0, 1, 1, 0, c_white, 1);
+    shader_reset();
+    surface_reset_target();
+
+    surface_set_target(global.lt_occ);
+    draw_clear(c_white);
+    shader_set(shd_lt_blur);
+    shader_set_uniform_f(global.lt_u.blur_dir, 0, _px / global.lt_h);
+    draw_surface_ext(global.lt_occ_tmp, 0, 0, 1, 1, 0, c_white, 1);
+    shader_reset();
     surface_reset_target();
 }
 
