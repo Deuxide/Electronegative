@@ -17,7 +17,7 @@
 // Buffers map world space to pixels as (p - camera) * scale, see light_matrix().
 // =====================================================================
 
-#macro LIGHT_AMBIENT          0.1       // brightness of unlit areas (0 = pitch dark)
+#macro LIGHT_AMBIENT          0.05       // brightness of unlit areas (0 = pitch dark)
 #macro LIGHT_BUFFER_SCALE     0.5     // light and occlusion buffers, fraction of the window size
 #macro LIGHT_BLOOM_SCALE      0.25    // bloom buffers, fraction of the window size
 #macro LIGHT_SHADOW_REACH     2000    // how far shadow volumes reach, world px
