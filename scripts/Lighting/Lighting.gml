@@ -217,11 +217,13 @@ function light_system_free() {
 // Rebuilds the wall buffers when the set of wall instances changes.
 // Walls are stretched rectangles, so their bounding boxes are the shape.
 function light_refresh_walls() {
-    var _key = 0;
-    with (obj_bsp_wall)   _key = (_key * 31 + id) mod 1000003;
-    with (obj_bsp_wall_h) _key = (_key * 31 + id) mod 1000003;
-    with (Outer_walls)    _key = (_key * 31 + id) mod 1000003;
+    // `with` changes scope, so the accumulator must be a global, not a local var
+    global.lt_key_acc = 0;
+    with (obj_bsp_wall)   global.lt_key_acc = (global.lt_key_acc * 31 + id) mod 1000003;
+    with (obj_bsp_wall_h) global.lt_key_acc = (global.lt_key_acc * 31 + id) mod 1000003;
+    with (Outer_walls)    global.lt_key_acc = (global.lt_key_acc * 31 + id) mod 1000003;
 
+    var _key = global.lt_key_acc;
     if (_key == global.lt_wall_key) return;
     global.lt_wall_key = _key;
     light_rebuild_walls();
