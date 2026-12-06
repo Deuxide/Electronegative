@@ -41,13 +41,13 @@
 // Burning enemies: an orange light that casts shadows, plus a glow on the enemy
 #macro LIGHT_FIRE_RADIUS      60
 #macro LIGHT_FIRE_SOFT        16
-#macro LIGHT_FIRE_STR         0.9
+#macro LIGHT_FIRE_STR         0.7
 #macro LIGHT_FIRE_GLOW_RADIUS 14
 #macro LIGHT_FIRE_GLOW_STR    1.2
 
 // Gas glow: one per gas particle, no shadows
 #macro LIGHT_GLOW_STR         0.05    // fluorescent gas: intensity per particle, before fade
-#macro LIGHT_LIT_GLOW_STR     0.12    // ignited gas: intensity per particle, before fade
+#macro LIGHT_LIT_GLOW_STR     0.08    // ignited gas: intensity per particle, before fade
 #macro LIGHT_LIT_GLOW_MULT    5     // ignited gas: glow radius = particle size x this
 #macro LIGHT_GLOW_MAX_RADIUS  48      // world px, cap on any gas glow radius
 
