@@ -6,7 +6,9 @@ switch (phase) {
     case "cards":
         // Upgrade waves show the upgrade screen first (card_stage "upgrade"), then the element screen
         if (array_length(cards) == 0) {
-            cards = (card_stage == "upgrade") ? round_build_upgrade_cards() : round_build_element_cards();
+            if (card_stage == "upgrade") cards = round_build_upgrade_cards();
+            else if (!player_spawned) cards = round_build_start_cards();   // very first screen: H, O, F only
+            else cards = round_build_element_cards();
         }
 
         hover = round_card_at(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), array_length(cards));

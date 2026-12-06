@@ -16,6 +16,7 @@
 #macro ROUND_NAME_Y          76     // element name, or upgrade title
 #macro ROUND_DIVIDER_Y       98     // thin line under the name
 #macro ROUND_TRAITS_Y        108    // first trait line, or the upgrade value
+#macro ROUND_DAMAGE_Y        (ROUND_CARD_H - 26)   // damage line at the bottom of an element card
 #macro ROUND_COL_POS         make_colour_rgb(120, 230, 120)   // green: + traits and upgrade gains
 #macro ROUND_COL_NEG         make_colour_rgb(240, 95, 95)     // red: - traits
 #macro ROUND_COL_EDGE        make_colour_rgb(70, 70, 70)      // dividers
@@ -104,6 +105,39 @@ function round_build_element_cards() {
         array_push(_cards, { type: "element", el: _els[i] });
     }
     return _cards;
+}
+
+// The very first card screen: only Hydrogen, Oxygen and Fluorine.
+function round_build_start_cards() {
+    var _cards = [];
+    var _symbols = ["H", "O", "F"];
+    for (var i = 0; i < array_length(_symbols); i++) {
+        var _el = round_find_element(_symbols[i]);
+        if (!is_undefined(_el)) array_push(_cards, { type: "element", el: _el });
+    }
+    return _cards;
+}
+
+// Finds a gaseous element by its symbol. Returns undefined if it is not in the list.
+function round_find_element(_symbol) {
+    for (var i = 0; i < array_length(global.gaseous_elements); i++) {
+        if (global.gaseous_elements[i][0] == _symbol) return global.gaseous_elements[i];
+    }
+    return undefined;
+}
+
+// Net damage change of one element: the sum of its damage traits.
+// Flammable, Corrosive, Acidic and Toxic all add to the damage stream (see spray_effects_from_traits).
+function round_damage_delta(_el) {
+    var _sum = 0;
+    var _traits = _el[5];
+    for (var i = 0; i < array_length(_traits); i++) {
+        var _name = _traits[i][0];
+        if (_name == "Flammable" || _name == "Corrosive" || _name == "Acidic" || _name == "Toxic") {
+            _sum += _traits[i][1];
+        }
+    }
+    return _sum;
 }
 
 // Trait lines for a card: a sign and the name, no values.
@@ -204,11 +238,21 @@ function round_draw_element_card(_x, _y, _el, _hot) {
     var _lines = round_trait_lines(_el);
     var _n = array_length(_lines);
     // Normal line spacing, packed tighter only if there are many traits
-    var _gap = (_n > 0) ? min(16, (ROUND_CARD_H - ROUND_TRAITS_Y - ROUND_CARD_PAD) / _n) : 16;
+    var _gap = (_n > 0) ? min(16, (ROUND_DAMAGE_Y - 6 - ROUND_TRAITS_Y) / _n) : 16;
     for (var i = 0; i < _n; i++) {
         draw_set_color(_lines[i].pos ? ROUND_COL_POS : ROUND_COL_NEG);
         draw_text(_x + ROUND_CARD_PAD, _y + ROUND_TRAITS_Y + i * _gap, _lines[i].str);
     }
+
+    // Damage direction: one sign only. + raises damage, - lowers it.
+    var _dd = round_damage_delta(_el);
+    if (_dd != 0) {
+        draw_set_halign(fa_center);
+        draw_set_color(_dd > 0 ? ROUND_COL_POS : ROUND_COL_NEG);
+        draw_text(_cx, _y + ROUND_DAMAGE_Y, (_dd > 0 ? "+" : "-") + "DAMAGE");
+    }
+
+    draw_set_halign(fa_left);
     draw_set_color(c_white);
 }
 
