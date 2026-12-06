@@ -714,6 +714,22 @@ function bsp_loot_fill_room(r, s, count, obj, occ, doors, layer_name, out) {
     }
 }
 
+// The loot piece closest to the player, if it is within BSP_LOOT_SELECT_DIST px.
+// Returns noone when no loot is in range. Used by the loot Draw event so that
+// only one selection box shows at a time.
+function bsp_loot_closest() {
+    var _best = noone;
+    var _best_d = BSP_LOOT_SELECT_DIST;
+    with (Loot_Parent) {
+        var _d = distance_to_object(Player_1);
+        if (_d <= _best_d) {
+            _best_d = _d;
+            _best = id;
+        }
+    }
+    return _best;
+}
+
 // Spawns loot in every room of a generated floor. Returns the instances.
 function bsp_spawn_loot(data) {
     var out = [];

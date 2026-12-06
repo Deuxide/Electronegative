@@ -1,7 +1,9 @@
-// Selection box: four corner brackets around the loot, shown while the
-// player is within BSP_LOOT_SELECT_DIST px. Shared by Loot_0 and Loot_1.
-draw_self()
-if (instance_exists(Player_1) && distance_to_object(Player_1) <= BSP_LOOT_SELECT_DIST) {
+// Loot draw. Loot_0 and Loot_1 inherit this event, so it draws the sprite too.
+draw_self();
+
+// Selection box: four corner brackets around the loot. Only the closest piece
+// within BSP_LOOT_SELECT_DIST px of the player gets one.
+if (instance_exists(Player_1) && distance_to_object(Player_1) <= BSP_LOOT_SELECT_DIST && bsp_loot_closest() == id) {
     var _l = bbox_left - 1;
     var _t = bbox_top - 1;
     var _r = bbox_right + 2;     // bbox_right is the last pixel, so +2 leaves a 1 px gap
